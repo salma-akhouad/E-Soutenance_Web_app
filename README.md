@@ -85,41 +85,39 @@ resources/views/            ← vos vues Blade ici
 
 ## Répartition des tâches
 
-## Répartition des tâches
-
 ### Nour — Auth + Rôles + Middleware
-Fichiers à toucher :
+Fichiers à créer :
+- `app/Http/Controllers/RoleController.php` ✓ déjà fait
+- `app/Http/Middleware/CheckRole.php` ✓ déjà fait
+- `resources/views/roles/` (index, create, edit)
+- `resources/views/auth/register.blade.php` — à adapter
+
+Fichiers à ne pas toucher par les autres :
+- `app/Models/` — tous les models sont finalisés
+- `database/migrations/` — toutes les migrations sont finalisées
+- `database/seeders/` — tous les seeders sont finalisés
+- `bootstrap/app.php`
+- `config/auth.php`
 - `app/Models/User.php`
-- `app/Http/Middleware/CheckRole.php`
-- `resources/views/auth/` (login, register)
-- `resources/views/roles/` (liste et création des rôles)
-- `database/seeders/` (tous les seeders)
 
 ### Nouha — Personnel + Organisme
-Fichiers à toucher :
-- `app/Models/Personnel.php`
-- `app/Models/Organisme.php`
+Fichiers à créer :
 - `app/Http/Controllers/PersonnelController.php`
 - `app/Http/Controllers/OrganismeController.php`
 - `resources/views/personnel/` (index, create, edit)
 - `resources/views/organismes/` (index, create, edit)
+- Ses routes dans `routes/web.php`
 
 ### Salma — Thèse + Jury
-Fichiers à toucher :
-- `app/Models/These.php`
-- `app/Models/RoleJury.php`
-- `app/Models/Document.php`
+Fichiers à créer :
 - `app/Http/Controllers/TheseController.php`
 - `app/Http/Controllers/RoleJuryController.php`
 - `resources/views/theses/` (index, create, edit, show)
 - `resources/views/roles_jury/` (index, create, edit)
+- Ses routes dans `routes/web.php`
 
 ### Fatima — Individu + Demande Rapporteur + Structure Recherche + Dashboard
-Fichiers à toucher :
-- `app/Models/Individu.php`
-- `app/Models/DemandeRapporteur.php`
-- `app/Models/StructureRecherche.php`
-- `app/Models/Formation.php`
+Fichiers à créer :
 - `app/Http/Controllers/IndividuController.php`
 - `app/Http/Controllers/DemandeRapporteurController.php`
 - `app/Http/Controllers/StructureRechercheController.php`
@@ -128,13 +126,12 @@ Fichiers à toucher :
 - `resources/views/demandes/` (index, create, edit)
 - `resources/views/structures/` (index, create, edit)
 - `resources/views/dashboard.blade.php`
+- Ses routes dans `routes/web.php`
 
-### Fichiers que personne ne touche sans coordination
-- `database/migrations/` — toutes les migrations sont finalisées
-- `bootstrap/app.php` — configuration du middleware
-- `config/auth.php` — configuration de l'authentification
-- `routes/web.php` — chacune ajoute ses routes dans sa section
----
+### Règle importante
+Personne ne modifie les fichiers d'une autre personne sans coordination.
+La seule exception est `routes/web.php` — chacune ajoute ses routes
+dans sa propre section clairement commentée.
 
 ## Règles de collaboration
 
