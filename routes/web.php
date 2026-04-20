@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\PersonnelController;
+use App\Http\Controllers\OrganismeController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -19,3 +21,7 @@ Route::middleware('auth')->group(function () {
 
 require __DIR__.'/auth.php';
 
+Route::middleware(['auth'])->group(function () {
+    Route::resource('personnels', PersonnelController::class);
+    Route::resource('organismes', OrganismeController::class);
+});
