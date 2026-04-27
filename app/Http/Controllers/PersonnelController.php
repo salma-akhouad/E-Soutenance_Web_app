@@ -71,10 +71,10 @@ class PersonnelController extends Controller
         $personnel = Personnel::findOrFail($id);
 
         $validated = $request->validate([
-            'civilite_per'  => 'required|string|max:50',
-            'ubi_nom_per'   => 'required|string|max:100',
+            'civilite_per'  => 'required|string|max:10',
+            'lib_nom_per'   => 'required|string|max:100',
             'lib_pren_per'  => 'required|string|max:100',
-            'date_nas_per'  => 'required|date',
+            'date_nais_per'  => 'required|date',
             'mail_per'      => 'required|email|unique:personnels,mail_per,' . $id . ',cd_per',
             'mail_inst'     => 'nullable|email',
             'tel_per'       => 'required|string|max:20',

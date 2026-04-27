@@ -36,7 +36,13 @@ class RoleController extends Controller
 
         return redirect()->route('roles.index')
                          ->with('success', 'Rôle créé avec succès.');
-    }
+    } 
+
+    // Affiche le détail d'un rôle
+    public function show(Role $role)
+  {
+    return view('roles.show', ['role' => $role]);
+  }
 
     // Affiche le formulaire de modification
     public function edit(Role $role)
