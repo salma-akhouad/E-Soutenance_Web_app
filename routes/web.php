@@ -2,19 +2,26 @@
 
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RoleController;
+use App\Http\Controllers\PersonnelController;
+use App\Http\Controllers\OrganismeController;
+use App\Http\Controllers\TheseController;
+use App\Http\Controllers\RoleJuryController;
 use Illuminate\Support\Facades\Route;
 
+// Page d'accueil publique
 Route::get('/', function () {
     return view('welcome');
 });
 
-Route::get('/dashboard', function () {
-    return view('dashboard');
-})->middleware(['auth', 'verified'])->name('dashboard');
+// Toutes les routes protégées — login obligatoire
+Route::middleware(['auth'])->group(function () {
 
-Route::middleware('auth')->group(function () {
+    // Dashboard
+    Route::get('/dashboard', function () {
+        return view('dashboard');
+    })->middleware('verified')->name('dashboard');
 
-    // Profile (Breeze)
+    // Profil — tout utilisateur connecté
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
@@ -24,10 +31,15 @@ Route::middleware('auth')->group(function () {
          ->middleware('check.role:GEST');
 
     // MODULE NOUHA — Personnel + Organisme
-    // (Nouha ajoutera ses routes ici)
+    Route::resource('personnels', PersonnelController::class)
+         ->middleware('check.role:DOYEN,GEST');
+    Route::resource('organismes', OrganismeController::class)
+         ->middleware('check.role:DOYEN,GEST');
 
     // MODULE SALMA — These + Jury
-    // (Salma ajoutera ses routes ici)
+    Route::resource('theses', TheseController::class);
+    Route::resource('roles-jury', RoleJuryController::class)
+         ->middleware('check.role:DOYEN,GEST');
 
     // MODULE FATIMA — Structures + Demandes + Dashboard
     // (Fatima ajoutera ses routes ici)
