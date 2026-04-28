@@ -19,6 +19,8 @@ class User extends Authenticatable
         'tel_util',
         'mot_de_passe_util',
         'cd_role',
+        'cd_apoge',
+        'cd_per'
     ];
 
     protected $hidden = [
