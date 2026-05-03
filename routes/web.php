@@ -3,6 +3,7 @@
 use App\Http\Controllers\OrganismeController;
 use App\Http\Controllers\PersonnelController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\RoleController;
 use App\Http\Controllers\RoleJuryController;
 use App\Http\Controllers\TheseController;
 use Illuminate\Support\Facades\Route;
@@ -18,8 +19,15 @@ require __DIR__.'/auth.php';
 // Toutes les routes protégées — login obligatoire
 Route::middleware(['auth'])->group(function () {
 
-    // Dashboard — pas de verified middleware car utilisateurs n'a pas email_verified_at
+    // Dashboard
     Route::get('/dashboard', function () {
+        $user = auth()->user();
+        if ($user->isDoctorant()) {
+            $these = \App\Models\These::where('cd_apoges', $user->cd_apoge)->first();
+            if ($these) {
+                return redirect()->route('theses.show', $these->cd_ths);
+            }
+        }
         return view('dashboard');
     })->name('dashboard');
 
@@ -28,28 +36,24 @@ Route::middleware(['auth'])->group(function () {
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
-    // THÈSES — resource + transitions d'états
-    // Les permissions fines sont gérées dans le controller
-
-    // CRUD standard — un seul resource pour éviter les conflits
+    // Thèses — CRUD + transitions d'états
     Route::resource('theses', TheseController::class)
-     ->parameters(['theses' => 'these']);
+         ->parameters(['theses' => 'these']);
 
-    // Transitions d'états — routes supplémentaires hors CRUD
     Route::patch('/theses/{these}/valider',
         [TheseController::class, 'valider'])->name('theses.valider');
-
     Route::get('/theses/{these}/jury',
         [TheseController::class, 'proposerJury'])->name('theses.jury');
-
     Route::post('/theses/{these}/jury',
         [TheseController::class, 'confirmerJury'])->name('theses.confirmerJury');
-
     Route::patch('/theses/{these}/decision',
         [TheseController::class, 'enregistrerDecision'])->name('theses.enregistrerDecision');
-
     Route::patch('/theses/{these}/cloturer',
         [TheseController::class, 'cloturer'])->name('theses.cloturer');
+
+    // Rôles — GEST uniquement
+    Route::resource('roles', RoleController::class)
+         ->middleware('check.role:GEST');
 
     // Personnels — DOYEN et GEST uniquement
     Route::resource('personnels', PersonnelController::class)
@@ -62,4 +66,5 @@ Route::middleware(['auth'])->group(function () {
     // Rôles jury — DOYEN et GEST uniquement
     Route::resource('roles-jury', RoleJuryController::class)
          ->middleware('check.role:DOYEN,GEST');
+
 });

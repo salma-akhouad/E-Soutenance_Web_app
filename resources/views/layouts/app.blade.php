@@ -125,6 +125,113 @@
                     <div class="logo-title text-white text-[15px] font-semibold"
                         style="font-family:'Source Serif 4',Georgia,serif">
                         E-Soutenance
+            {{-- Logo --}}
+            <div class="px-[18px] py-5 border-b border-white/[0.07] flex-shrink-0">
+                <div class="logo-title text-white text-[15px] font-semibold"
+                     style="font-family:'Source Serif 4',Georgia,serif">
+                    E-Soutenance
+                </div>
+                <div class="logo-sub text-white/40 text-[10px] mt-1">
+                    FSTM — Université Hassan II de Casablanca
+                </div>
+            </div>
+
+            {{-- Nav --}}
+            <nav class="flex-1 py-3 overflow-y-auto overflow-x-hidden">
+
+                <div class="nav-section-label px-[18px] pb-1.5 pt-2 text-[9px] font-semibold text-white/25 uppercase tracking-[1.2px] whitespace-nowrap">
+                    Principal
+                </div>
+
+                <a href="{{ route('dashboard') }}"
+                   class="flex items-center px-[18px] py-[9px] text-[13px] border-l-2 transition-colors whitespace-nowrap
+                          {{ request()->routeIs('dashboard') ? 'text-white font-semibold bg-white/[0.07] border-[#60A5FA]' : 'text-white/60 border-transparent hover:text-white/85 hover:bg-white/[0.04]' }}">
+                    Tableau de bord
+                </a>
+
+                <a href="{{ route('theses.index') }}"
+                   class="flex items-center px-[18px] py-[9px] text-[13px] border-l-2 transition-colors whitespace-nowrap
+                          {{ request()->routeIs('theses.*') ? 'text-white font-semibold bg-white/[0.07] border-[#60A5FA]' : 'text-white/60 border-transparent hover:text-white/85 hover:bg-white/[0.04]' }}">
+                    Thèses
+                </a>
+
+                <a href="{{ route('personnels.index') }}"
+                   class="flex items-center px-[18px] py-[9px] text-[13px] border-l-2 transition-colors whitespace-nowrap
+                          {{ request()->routeIs('personnels.*') ? 'text-white font-semibold bg-white/[0.07] border-[#60A5FA]' : 'text-white/60 border-transparent hover:text-white/85 hover:bg-white/[0.04]' }}">
+                    Personnels
+                </a>
+
+                <a href="{{ route('organismes.index') }}"
+                   class="flex items-center px-[18px] py-[9px] text-[13px] border-l-2 transition-colors whitespace-nowrap
+                          {{ request()->routeIs('organismes.*') ? 'text-white font-semibold bg-white/[0.07] border-[#60A5FA]' : 'text-white/60 border-transparent hover:text-white/85 hover:bg-white/[0.04]' }}">
+                    Organismes
+                </a>
+
+                <div class="nav-section-label px-[18px] pb-1.5 pt-4 text-[9px] font-semibold text-white/25 uppercase tracking-[1.2px] whitespace-nowrap">
+                    Configuration
+                </div>
+                <a href="{{ route('roles.index') }}"
+                    class="flex items-center px-[18px] py-[9px] text-[13px] border-l-2 transition-colors whitespace-nowrap
+                        {{ request()->routeIs('roles.*') ? 'text-white font-semibold bg-white/[0.07] border-[#60A5FA]' : 'text-white/60 border-transparent hover:text-white/85 hover:bg-white/[0.04]' }}">
+                     Rôles
+                </a>
+                <a href="{{ route('roles-jury.index') }}"
+                   class="flex items-center px-[18px] py-[9px] text-[13px] border-l-2 transition-colors whitespace-nowrap
+                          {{ request()->routeIs('roles-jury.*') ? 'text-white font-semibold bg-white/[0.07] border-[#60A5FA]' : 'text-white/60 border-transparent hover:text-white/85 hover:bg-white/[0.04]' }}">
+                    Rôles du jury
+                </a>
+                <a href="{{ route('register') }}"
+                   class="flex items-center px-[18px] py-[9px] text-[13px] border-l-2 transition-colors whitespace-nowrap
+                         {{ request()->routeIs('register') ? 'text-white font-semibold bg-white/[0.07] border-[#60A5FA]' : 'text-white/60 border-transparent hover:text-white/85 hover:bg-white/[0.04]' }}">
+                  Créer un compte
+                </a>
+
+            </nav>
+
+            {{-- Logout --}}
+            <div class="px-[18px] py-4 border-t border-white/[0.07] flex-shrink-0">
+                <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+                    <button type="submit"
+                            class="text-white/35 text-[12px] hover:text-white/65 transition-colors w-full text-left">
+                        Se déconnecter
+                    </button>
+                </form>
+            </div>
+
+        </div>
+    </aside>
+
+    {{-- ══════ MAIN ══════ --}}
+    <div class="flex-1 flex flex-col overflow-hidden min-w-0">
+
+        {{-- TOPBAR --}}
+        <header class="h-[46px] bg-white border-b border-[#E8EDF3] flex items-center justify-between px-5 flex-shrink-0">
+
+            <div class="flex items-center gap-3">
+                {{-- Hamburger toggle --}}
+                <button id="toggle-btn" class="toggle-btn" title="Afficher/masquer le menu">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <rect y="2" width="16" height="1.5" rx="0.75" fill="currentColor"/>
+                        <rect y="7.25" width="16" height="1.5" rx="0.75" fill="currentColor"/>
+                        <rect y="12.5" width="16" height="1.5" rx="0.75" fill="currentColor"/>
+                    </svg>
+                </button>
+                {{-- Breadcrumb --}}
+                <div class="text-[12px] text-gray-400">
+                    {{ $header ?? '' }}
+                </div>
+            </div>
+
+            {{-- User dropdown --}}
+            <div class="relative flex-shrink-0" x-data="{ dropdown: false }" @click.outside="dropdown = false">
+                <button @click="dropdown = !dropdown"
+                        class="flex items-center gap-2 cursor-pointer">
+                    <span class="text-[11.5px] text-gray-400">
+                        {{ auth()->user()->role->lib_role ?? auth()->user()->cd_role }}
+                    </span>
+                    <div class="w-[28px] h-[28px] rounded-full bg-[#001429] flex items-center justify-center text-[10px] font-bold text-white flex-shrink-0">
+                        {{ strtoupper(substr(auth()->user()->prenom_util ?? 'U', 0, 1) . substr(auth()->user()->nom_util ?? '', 0, 1)) }}
                     </div>
                     <div class="logo-sub text-white/40 text-[10px] mt-1">
                         FSTM — Université Hassan II de Casablanca
