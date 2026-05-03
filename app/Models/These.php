@@ -22,6 +22,7 @@ class These extends Model
         'personnel_co_dir',
         'cd_sr',
         'cd_form',
+        'cd_apoges', 
     ];
 
     protected $casts = [

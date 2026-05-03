@@ -125,11 +125,20 @@
                 <div class="nav-section-label px-[18px] pb-1.5 pt-4 text-[9px] font-semibold text-white/25 uppercase tracking-[1.2px] whitespace-nowrap">
                     Configuration
                 </div>
-
+                <a href="{{ route('roles.index') }}"
+                    class="flex items-center px-[18px] py-[9px] text-[13px] border-l-2 transition-colors whitespace-nowrap
+                        {{ request()->routeIs('roles.*') ? 'text-white font-semibold bg-white/[0.07] border-[#60A5FA]' : 'text-white/60 border-transparent hover:text-white/85 hover:bg-white/[0.04]' }}">
+                     Rôles
+                </a>
                 <a href="{{ route('roles-jury.index') }}"
                    class="flex items-center px-[18px] py-[9px] text-[13px] border-l-2 transition-colors whitespace-nowrap
                           {{ request()->routeIs('roles-jury.*') ? 'text-white font-semibold bg-white/[0.07] border-[#60A5FA]' : 'text-white/60 border-transparent hover:text-white/85 hover:bg-white/[0.04]' }}">
                     Rôles du jury
+                </a>
+                <a href="{{ route('register') }}"
+                   class="flex items-center px-[18px] py-[9px] text-[13px] border-l-2 transition-colors whitespace-nowrap
+                         {{ request()->routeIs('register') ? 'text-white font-semibold bg-white/[0.07] border-[#60A5FA]' : 'text-white/60 border-transparent hover:text-white/85 hover:bg-white/[0.04]' }}">
+                  Créer un compte
                 </a>
 
             </nav>
