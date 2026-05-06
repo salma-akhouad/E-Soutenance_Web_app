@@ -1,72 +1,118 @@
 <x-app-layout>
-<div class="container my-4">
- 
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h2>{{ $organisme->intitule_org }}</h2>
-        <div class="d-flex gap-2">
-            <a href="{{ route('organismes.edit', $organisme->cd_org) }}" class="btn btn-warning">Éditer</a>
-            @if($organisme->personnels->count() === 0)
-                <form action="{{ route('organismes.destroy', $organisme->cd_org) }}" method="POST">
-                    @csrf
-                    @method('DELETE')
-                    <button class="btn btn-danger" onclick="return confirm('Supprimer?')">Supprimer</button>
-                </form>
+    <x-slot name="header">Organismes / Détails</x-slot>
+
+    <div class="max-w-4xl mx-auto">
+
+        <div class="flex items-center justify-between mb-6">
+            <h1 class="text-[18px] font-semibold text-[#001429]">
+                {{ $organisme->intitule_org }}
+            </h1>
+            <div class="flex gap-2">
+                <a href="{{ route('organismes.edit', $organisme->cd_org) }}"
+                   class="px-4 py-2 bg-amber-500 text-white text-[13px] rounded-lg hover:bg-amber-600 transition-colors">
+                    Éditer
+                </a>
+                @if($organisme->personnels->count() === 0)
+                    <form action="{{ route('organismes.destroy', $organisme->cd_org) }}" method="POST"
+                          onsubmit="return confirm('Supprimer cet organisme?')">
+                        @csrf
+                        @method('DELETE')
+                        <button class="px-4 py-2 bg-red-500 text-white text-[13px] rounded-lg hover:bg-red-600 transition-colors">
+                            Supprimer
+                        </button>
+                    </form>
+                @endif
+            </div>
+        </div>
+
+        {{-- Infos organisme --}}
+        <div class="bg-white border border-[#E8EDF3] rounded-xl p-5 mb-4">
+            <h2 class="text-[13px] font-semibold text-gray-400 uppercase tracking-wider mb-4">
+                Informations
+            </h2>
+            <dl class="grid grid-cols-2 gap-3">
+                <div class="flex justify-between text-[13px]">
+                    <dt class="text-gray-400">Code</dt>
+                    <dd class="font-mono text-blue-500 font-semibold">{{ $organisme->cd_org }}</dd>
+                </div>
+                <div class="flex justify-between text-[13px]">
+                    <dt class="text-gray-400">Abréviation</dt>
+                    <dd class="text-[#001429]">{{ $organisme->abrev_org ?? 'N/A' }}</dd>
+                </div>
+                <div class="flex justify-between text-[13px]">
+                    <dt class="text-gray-400">Intitulé</dt>
+                    <dd class="text-[#001429]">{{ $organisme->intitule_org }}</dd>
+                </div>
+                <div class="flex justify-between text-[13px]">
+                    <dt class="text-gray-400">Ville</dt>
+                    <dd class="text-[#001429]">{{ $organisme->ville_org ?? 'N/A' }}</dd>
+                </div>
+            </dl>
+        </div>
+
+        {{-- Liste personnels --}}
+        <div class="bg-white border border-[#E8EDF3] rounded-xl overflow-hidden">
+            <div class="px-5 py-4 border-b border-[#E8EDF3] flex items-center justify-between">
+                <h2 class="text-[14px] font-semibold text-[#001429]">
+                    Personnels
+                </h2>
+                <span class="text-[12px] text-gray-400">
+                    {{ $organisme->personnels->count() }} membre(s)
+                </span>
+            </div>
+
+            @if($organisme->personnels->count() > 0)
+                <table class="w-full text-[13px]">
+                    <thead>
+                        <tr class="border-b border-[#E8EDF3] bg-[#F8FAFB]">
+                            <th class="text-left px-4 py-3 text-[11px] font-semibold text-gray-400 uppercase tracking-wider">Nom Complet</th>
+                            <th class="text-left px-4 py-3 text-[11px] font-semibold text-gray-400 uppercase tracking-wider">Email</th>
+                            <th class="text-left px-4 py-3 text-[11px] font-semibold text-gray-400 uppercase tracking-wider">Type</th>
+                            <th class="text-left px-4 py-3 text-[11px] font-semibold text-gray-400 uppercase tracking-wider">Statut</th>
+                            <th class="px-4 py-3"></th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-[#E8EDF3]">
+                        @foreach($organisme->personnels as $p)
+                            <tr class="hover:bg-[#F8FAFB] transition-colors">
+                                <td class="px-4 py-3 font-medium text-[#001429]">
+                                    {{ $p->civilite_per }} {{ $p->lib_pren_per }} {{ $p->lib_nom_per }}
+                                </td>
+                                <td class="px-4 py-3 text-gray-500">{{ $p->mail_per }}</td>
+                                <td class="px-4 py-3">
+                                    <span class="px-2 py-0.5 rounded-full text-[11px] font-medium
+                                        {{ $p->type_per === 'Interne' ? 'bg-blue-50 text-blue-600' : 'bg-purple-50 text-purple-600' }}">
+                                        {{ $p->type_per }}
+                                    </span>
+                                </td>
+                                <td class="px-4 py-3">
+                                    @if($p->validee_per)
+                                        <span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-green-50 text-green-600">Validé</span>
+                                    @else
+                                        <span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-amber-50 text-amber-600">En attente</span>
+                                    @endif
+                                </td>
+                                <td class="px-4 py-3 text-right">
+                                    <a href="{{ route('personnels.show', $p->cd_per) }}"
+                                       class="text-[12px] text-blue-500 hover:text-blue-700">Voir</a>
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            @else
+                <div class="px-5 py-10 text-center text-gray-400 text-[13px]">
+                    Aucun personnel dans cet organisme.
+                </div>
             @endif
         </div>
-    </div>
- 
-    <div class="card mb-4">
-        <div class="card-body">
-            <table class="table table-borderless table-sm">
-                <tr><th>Code</th><td>{{ $organisme->cd_org }}</td></tr>
-                <tr><th>Abréviation</th><td>{{ $organisme->abrev_org }}</td></tr>
-                <tr><th>Intitulé</th><td>{{ $organisme->intitule_org }}</td></tr>
-                <tr><th>Ville</th><td>{{ $organisme->ville_org }}</td></tr>
-            </table>
+
+        <div class="mt-4">
+            <a href="{{ route('organismes.index') }}"
+               class="text-[13px] text-gray-400 hover:text-[#001429] transition-colors">
+                ← Retour à la liste
+            </a>
         </div>
+
     </div>
- 
-    <h4>Personnels ({{ $organisme->personnels->count() }})</h4>
- 
-    @if($organisme->personnels->count() > 0)
-        <div class="table-responsive">
-            <table class="table table-hover">
-                <thead class="table-light">
-                    <tr>
-                        <th>Nom Complet</th>
-                        <th>Email</th>
-                        <th>Type</th>
-                        <th>Statut</th>
-                        <th></th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach($organisme->personnels as $p)
-                        <tr>
-                            <td>{{ $p->civilite_per }} {{ $p->lib_pren_per }} {{ $p->ubi_nom_per }}</td>
-                            <td>{{ $p->mail_per }}</td>
-                            <td><span class="badge bg-info">{{ $p->type_per }}</span></td>
-                            <td>
-                                @if($p->validee_per)
-                                    <span class="badge bg-success">Validé</span>
-                                @else
-                                    <span class="badge bg-warning text-dark">En attente</span>
-                                @endif
-                            </td>
-                            <td>
-                                <a href="{{ route('personnels.show', $p->cd_per) }}" class="btn btn-sm btn-outline-info">Voir</a>
-                            </td>
-                        </tr>
-                    @endforeach
-                </tbody>
-            </table>
-        </div>
-    @else
-        <p class="text-muted">Aucun personnel dans cet organisme.</p>
-    @endif
- 
-    <a href="{{ route('organismes.index') }}" class="btn btn-secondary mt-3">Retour</a>
- 
-</div>
 </x-app-layout>
- 
