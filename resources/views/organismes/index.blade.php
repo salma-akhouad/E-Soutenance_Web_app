@@ -17,7 +17,7 @@
         .btn-muted:hover { background: #F1F5F9; transform: translateY(-1px); }
     </style>
 
-    <div class="max-w-7xl mx-auto"
+    <div class="max-w-7xl mx-auto py-6"
          x-data="{
              open: false,
              title: '',
@@ -33,20 +33,20 @@
          }"
          x-on:open-modal.window="openModal($event.detail.title, $event.detail.message, $event.detail.action)">
 
+        {{-- Section Alertes --}}
         @if(session('success'))
             <div class="mb-4 px-4 py-3 bg-green-50 border border-l-2 border-l-green-500 text-green-700 rounded-lg text-[12px]">
                 ✓ {{ session('success') }}
             </div>
         @endif
+
         @if(session('error'))
             <div class="mb-4 px-4 py-3 bg-red-50 border border-l-2 border-l-red-500 text-red-700 rounded-lg text-[12px]">
-                {{ session('error') }}
-            </div>
-        @endif
-                {{ session('error') }}
+                ✕ {{ session('error') }}
             </div>
         @endif
 
+        {{-- Header de la page --}}
         <div class="flex items-center justify-between mb-5">
             <div>
                 <h1 class="text-[20px] font-semibold text-gray-900" style="font-family:'Source Serif 4',Georgia,serif">
@@ -56,7 +56,8 @@
             <a href="{{ route('organismes.create') }}" class="btn-action btn-navy">+ Ajouter</a>
         </div>
 
-        <div class="bg-white border border-[#E8EDF3] rounded-xl overflow-hidden">
+        {{-- Table --}}
+        <div class="bg-white border border-[#E8EDF3] rounded-xl overflow-hidden shadow-sm">
             <table class="w-full text-[13px]">
                 <thead>
                     <tr class="border-b border-[#E8EDF3] bg-[#FAFBFC]">
@@ -76,18 +77,18 @@
                             <td class="px-4 py-3 text-gray-500 text-[12px]">{{ $o->ville_org ?? '—' }}</td>
                             <td class="px-4 py-3">
                                 <div class="flex items-center gap-1 justify-end">
-                                    <a href="{{ route('organismes.show', $o->cd_org) }}"
+                                    <a href="{{ route('organismes.show', $o->cd_org) }}" 
                                        style="font-size:10.5px;font-weight:600;color:#001429;border:0.5px solid #C7D7F0;background:#fff;padding:3px 8px;border-radius:5px;text-decoration:none">
                                         Voir
                                     </a>
-                                    <a href="{{ route('organismes.edit', $o->cd_org) }}"
+                                    <a href="{{ route('organismes.edit', $o->cd_org) }}" 
                                        style="font-size:10.5px;font-weight:600;color:#001429;border:0.5px solid #C7D7F0;background:#fff;padding:3px 8px;border-radius:5px;text-decoration:none">
                                         Éditer
                                     </a>
-                                    <button
+                                    <button 
                                         @click="$dispatch('open-modal', {
                                             title: 'Supprimer cet organisme',
-                                            message: 'Confirmez-vous la suppression de {{ $o->abrev_org }} ? Cette action est irréversible.',
+                                            message: 'Confirmez-vous la suppression de {{ addslashes($o->abrev_org) }} ? Cette action est irréversible.',
                                             action: '{{ route('organismes.destroy', $o->cd_org) }}'
                                         })"
                                         style="font-size:10.5px;font-weight:600;color:#B91C1C;border:0.5px solid #FECACA;background:#fff;padding:3px 8px;border-radius:5px;cursor:pointer">
@@ -109,7 +110,7 @@
 
         <div class="mt-4">{{ $organismes->links() }}</div>
 
-        {{-- Modal identique à Salma --}}
+        {{-- Modal de confirmation --}}
         <div x-show="open"
              x-transition:enter="transition ease-out duration-200"
              x-transition:enter-start="opacity-0"
@@ -118,7 +119,7 @@
              x-transition:leave-start="opacity-100"
              x-transition:leave-end="opacity-0"
              class="fixed inset-0 z-50 flex items-center justify-center"
-             style="display:none">
+             style="display:none" x-cloak>
 
             <div class="absolute inset-0 bg-[#001429]/20 backdrop-blur-sm" @click="open = false"></div>
 
@@ -138,11 +139,9 @@
 
                 <form x-ref="confirmForm" :action="action" method="POST" style="display:none">
                     @csrf
-                    <input type="hidden" name="_method" value="DELETE">
+                    @method('DELETE')
                 </form>
             </div>
         </div>
-        </div>
-
     </div>
 </x-app-layout>
