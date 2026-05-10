@@ -87,7 +87,7 @@
                 </div>
 
                 {{-- Dashboard — tous les rôles --}}
-                <a href="{{ route('dashboard') }}"
+                <a href="{{ route('accueil') }}"
                    class="flex items-center px-[18px] py-[9px] text-[13px] border-l-2 transition-colors whitespace-nowrap
                           {{ request()->routeIs('dashboard') ? 'text-white font-semibold bg-white/[0.07] border-[#60A5FA]' : 'text-white/60 border-transparent hover:text-white/85 hover:bg-white/[0.04]' }}">
                     Tableau de bord
@@ -112,6 +112,22 @@
                    class="flex items-center px-[18px] py-[9px] text-[13px] border-l-2 transition-colors whitespace-nowrap
                           {{ request()->routeIs('organismes.*') ? 'text-white font-semibold bg-white/[0.07] border-[#60A5FA]' : 'text-white/60 border-transparent hover:text-white/85 hover:bg-white/[0.04]' }}">
                     Organismes
+                </a>
+                @endif
+
+                @if(Route::has('structures.index'))
+                <a href="{{ route('structures.index') }}"
+                   class="flex items-center px-[18px] py-[9px] text-[13px] border-l-2 transition-colors whitespace-nowrap
+                          {{ request()->routeIs('structures.*') ? 'text-white font-semibold bg-white/[0.07] border-[#60A5FA]' : 'text-white/60 border-transparent hover:text-white/85 hover:bg-white/[0.04]' }}">
+                    Structures de Recherche
+                </a>
+                @endif
+
+                @if(Route::has('demandes.index'))
+                <a href="{{ route('demandes.index') }}"
+                  class="flex items-center px-[18px] py-[9px] text-[13px] border-l-2 transition-colors whitespace-nowrap
+                          {{ request()->routeIs('demandes.*') ? 'text-white font-semibold bg-white/[0.07] border-[#60A5FA]' : 'text-white/60 border-transparent hover:text-white/85 hover:bg-white/[0.04]' }}">
+                    Demandes Rapporteurs
                 </a>
                 @endif
 
