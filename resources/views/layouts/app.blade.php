@@ -242,7 +242,7 @@
         </header>
 
         {{-- PAGE CONTENT --}}
-        <main class="flex-1 overflow-y-auto p-6">
+        <main class="flex-1 p-6" style="overflow-y:auto">
             {{ $slot }}
         </main>
 
