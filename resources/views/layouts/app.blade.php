@@ -18,51 +18,35 @@
         }
         #sidebar.collapsed { width: 0px; }
         .sidebar-inner { width: 215px; min-width: 215px; }
+        #sidebar { -ms-overflow-style: none; scrollbar-width: none; }
+        #sidebar::-webkit-scrollbar { display: none; }
         #sidebar.collapsed .sidebar-inner { display: none; }
 
         #resize-handle {
             position: absolute;
             right: 0; top: 0; bottom: 0;
-            width: 5px;
+            width: 6px;
             cursor: col-resize;
             background: transparent;
-            z-index: 10;
-            transition: background 0.15s;
+            border-right: 1px solid rgba(255,255,255,0.05);
+            z-index: 50;
+            transition: border-color 0.2s ease;
         }
         #resize-handle:hover, #resize-handle.dragging {
-            background: rgba(96,165,250,0.4);
+            border-right: 2px solid #3B82F6;
         }
 
-        .logo-title {
-            transition: color 0.2s;
-            cursor: default;
-        }
+        .logo-title { transition: color 0.2s; cursor: default; }
         .logo-title:hover { color: #60A5FA; }
-
-        .logo-sub {
-            transition: opacity 0.2s, letter-spacing 0.2s;
-            cursor: default;
-        }
+        .logo-sub { transition: opacity 0.2s, letter-spacing 0.2s; cursor: default; }
         .logo-sub:hover { opacity: 0.75; letter-spacing: 0.5px; }
-
-        .nav-section-label {
-            transition: color 0.2s, letter-spacing 0.2s;
-            cursor: default;
-        }
-        .nav-section-label:hover {
-            color: rgba(255,255,255,0.45) !important;
-            letter-spacing: 1.6px;
-        }
+        .nav-section-label { transition: color 0.2s, letter-spacing 0.2s; cursor: default; }
+        .nav-section-label:hover { color: rgba(255,255,255,0.45) !important; letter-spacing: 1.6px; }
 
         .toggle-btn {
-            background: none;
-            border: none;
-            cursor: pointer;
-            padding: 4px 6px;
-            border-radius: 5px;
-            color: #94A3B8;
-            font-size: 16px;
-            line-height: 1;
+            background: none; border: none; cursor: pointer;
+            padding: 4px 6px; border-radius: 5px;
+            color: #94A3B8; font-size: 16px; line-height: 1;
             transition: background 0.15s, color 0.15s;
             flex-shrink: 0;
         }
@@ -74,7 +58,9 @@
 <div class="flex h-screen overflow-hidden">
 
     {{-- ══════ SIDEBAR ══════ --}}
-    <aside id="sidebar" class="bg-[#001429] flex flex-col overflow-hidden">
+    <aside id="sidebar"
+           class="bg-[#001429] flex flex-col overflow-hidden z-20 shadow-[4px_0_15px_rgba(0,0,0,0.05)]"
+           style="border-right:1px solid rgba(255,255,255,0.07)">
 
         <div id="resize-handle"></div>
 
@@ -98,17 +84,29 @@
                     Principal
                 </div>
 
-                <a href="{{ route('dashboard') }}"
+
+
+                {{-- Dashboard — tous les rôles --}}
+                <a href="{{ route('accueil') }}"
+
                    class="flex items-center px-[18px] py-[9px] text-[13px] border-l-2 transition-colors whitespace-nowrap
-                          {{ request()->routeIs('dashboard') ? 'text-white font-semibold bg-white/[0.07] border-[#60A5FA]' : 'text-white/60 border-transparent hover:text-white/85 hover:bg-white/[0.04]' }}">
+                          {{ request()->routeIs('dashboard', 'accueil') ? 'text-white font-semibold bg-white/[0.07] border-[#60A5FA]' : 'text-white/60 border-transparent hover:text-white/85 hover:bg-white/[0.04]' }}">
                     Tableau de bord
                 </a>
 
-                <a href="{{ route('dashboard') }}"
+
+                {{-- Thèses — tous les rôles --}}
+                <a href="{{ route('theses.index') }}"
+
                    class="flex items-center px-[18px] py-[9px] text-[13px] border-l-2 transition-colors whitespace-nowrap
                           {{ request()->routeIs('theses.*') ? 'text-white font-semibold bg-white/[0.07] border-[#60A5FA]' : 'text-white/60 border-transparent hover:text-white/85 hover:bg-white/[0.04]' }}">
                     Thèses
                 </a>
+
+
+
+                {{-- Personnels + Organismes — DOYEN et GEST uniquement --}}
+                @if(auth()->user()->isDoyen() || auth()->user()->isChargeGestion())
 
                 <a href="{{ route('personnels.index') }}"
                    class="flex items-center px-[18px] py-[9px] text-[13px] border-l-2 transition-colors whitespace-nowrap
@@ -122,19 +120,56 @@
                     Organismes
                 </a>
 
+
+
+                @endif
+
+                @if(Route::has('structures.index'))
+                <a href="{{ route('structures.index') }}"
+                   class="flex items-center px-[18px] py-[9px] text-[13px] border-l-2 transition-colors whitespace-nowrap
+                          {{ request()->routeIs('structures.*') ? 'text-white font-semibold bg-white/[0.07] border-[#60A5FA]' : 'text-white/60 border-transparent hover:text-white/85 hover:bg-white/[0.04]' }}">
+                    Structures de Recherche
+                </a>
+                @endif
+
+                @if(Route::has('demandes.index'))
+                <a href="{{ route('demandes.index') }}"
+                  class="flex items-center px-[18px] py-[9px] text-[13px] border-l-2 transition-colors whitespace-nowrap
+                          {{ request()->routeIs('demandes.*') ? 'text-white font-semibold bg-white/[0.07] border-[#60A5FA]' : 'text-white/60 border-transparent hover:text-white/85 hover:bg-white/[0.04]' }}">
+                    Demandes Rapporteurs
+                </a>
+                @endif
+
+                {{-- Configuration — DOYEN et GEST uniquement --}}
+                @if(auth()->user()->isDoyen() || auth()->user()->isChargeGestion())
+
                 <div class="nav-section-label px-[18px] pb-1.5 pt-4 text-[9px] font-semibold text-white/25 uppercase tracking-[1.2px] whitespace-nowrap">
                     Configuration
                 </div>
 
-                <a href="{{ route('dashboard') }}"
+
+                <a href="{{ route('roles.index') }}"
+                   class="flex items-center px-[18px] py-[9px] text-[13px] border-l-2 transition-colors whitespace-nowrap
+                          {{ request()->routeIs('roles.*') ? 'text-white font-semibold bg-white/[0.07] border-[#60A5FA]' : 'text-white/60 border-transparent hover:text-white/85 hover:bg-white/[0.04]' }}">
+                    Rôles
+                </a>
+
+                <a href="{{ route('roles-jury.index') }}"
                    class="flex items-center px-[18px] py-[9px] text-[13px] border-l-2 transition-colors whitespace-nowrap
                           {{ request()->routeIs('roles-jury.*') ? 'text-white font-semibold bg-white/[0.07] border-[#60A5FA]' : 'text-white/60 border-transparent hover:text-white/85 hover:bg-white/[0.04]' }}">
                     Rôles du jury
                 </a>
 
+                <a href="{{ route('register') }}"
+                   class="flex items-center px-[18px] py-[9px] text-[13px] border-l-2 transition-colors whitespace-nowrap
+                          {{ request()->routeIs('register') ? 'text-white font-semibold bg-white/[0.07] border-[#60A5FA]' : 'text-white/60 border-transparent hover:text-white/85 hover:bg-white/[0.04]' }}">
+                    Créer un compte
+                </a>
+                @endif
+
             </nav>
 
-            {{-- Logout --}}
+            {{-- Logout bas de sidebar --}}
             <div class="px-[18px] py-4 border-t border-white/[0.07] flex-shrink-0">
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
@@ -147,6 +182,7 @@
 
         </div>
     </aside>
+    {{-- ══════ FIN SIDEBAR ══════ --}}
 
     {{-- ══════ MAIN ══════ --}}
     <div class="flex-1 flex flex-col overflow-hidden min-w-0">
@@ -169,7 +205,10 @@
                 </div>
             </div>
 
-            {{-- User dropdown --}}
+            {{-- User dropdown (Alpine.js) --}}
+            {{-- Alpine.js = librairie JS légère pour les interactions UI sans écrire beaucoup de JS --}}
+            {{-- x-data = déclare une variable locale "dropdown" --}}
+            {{-- @click.outside = ferme le dropdown si on clique ailleurs --}}
             <div class="relative flex-shrink-0" x-data="{ dropdown: false }" @click.outside="dropdown = false">
                 <button @click="dropdown = !dropdown"
                         class="flex items-center gap-2 cursor-pointer">
@@ -218,68 +257,70 @@
         </main>
 
     </div>
+    {{-- ══════ FIN MAIN ══════ --}}
+
 </div>
 
 <script>
-(function() {
-    const sidebar   = document.getElementById('sidebar');
-    const handle    = document.getElementById('resize-handle');
-    const toggleBtn = document.getElementById('toggle-btn');
+    (function () {
+        const sidebar   = document.getElementById('sidebar');
+        const handle    = document.getElementById('resize-handle');
+        const toggleBtn = document.getElementById('toggle-btn');
 
-    const SNAP_CLOSED = 60;
-    const MIN_OPEN    = 160;
-    const MAX_WIDTH   = 320;
-    const DEFAULT     = 215;
+        const SNAP_CLOSED = 60;
+        const MIN_OPEN    = 160;
+        const MAX_WIDTH   = 320;
+        const DEFAULT     = 215;
 
-    let dragging = false;
-    let startX, startW;
+        let dragging = false;
+        let startX, startW;
 
-    // ── Toggle button (☰) ──
-    toggleBtn.addEventListener('click', () => {
-        if (sidebar.classList.contains('collapsed')) {
-            sidebar.classList.remove('collapsed');
-            sidebar.style.width = DEFAULT + 'px';
-        } else {
-            sidebar.classList.add('collapsed');
-            sidebar.style.width = '0px';
-        }
-    });
+        // ── Bouton hamburger (☰) — ouvre/ferme la sidebar ──
+        toggleBtn.addEventListener('click', () => {
+            if (sidebar.classList.contains('collapsed')) {
+                sidebar.classList.remove('collapsed');
+                sidebar.style.width = DEFAULT + 'px';
+            } else {
+                sidebar.classList.add('collapsed');
+                sidebar.style.width = '0px';
+            }
+        });
 
-    // ── Drag to resize ──
-    handle.addEventListener('mousedown', e => {
-        e.preventDefault();
-        dragging = true;
-        startX   = e.clientX;
-        startW   = sidebar.offsetWidth || DEFAULT;
-        handle.classList.add('dragging');
-        document.body.style.cursor     = 'col-resize';
-        document.body.style.userSelect = 'none';
-    });
+        // ── Drag pour redimensionner ──
+        handle.addEventListener('mousedown', e => {
+            e.preventDefault();
+            dragging = true;
+            startX = e.clientX;
+            startW = sidebar.offsetWidth || DEFAULT;
+            handle.classList.add('dragging');
+            document.body.style.cursor    = 'col-resize';
+            document.body.style.userSelect = 'none';
+        });
 
-    document.addEventListener('mousemove', e => {
-        if (!dragging) return;
-        const newWidth = Math.max(0, Math.min(MAX_WIDTH, startW + (e.clientX - startX)));
-        if (newWidth < SNAP_CLOSED) {
-            sidebar.style.width = '0px';
-            sidebar.classList.add('collapsed');
-        } else {
-            sidebar.style.width = Math.max(MIN_OPEN, newWidth) + 'px';
-            sidebar.classList.remove('collapsed');
-        }
-    });
+        document.addEventListener('mousemove', e => {
+            if (!dragging) return;
+            const newWidth = Math.max(0, Math.min(MAX_WIDTH, startW + (e.clientX - startX)));
+            if (newWidth < SNAP_CLOSED) {
+                sidebar.style.width = '0px';
+                sidebar.classList.add('collapsed');
+            } else {
+                sidebar.style.width = Math.max(MIN_OPEN, newWidth) + 'px';
+                sidebar.classList.remove('collapsed');
+            }
+        });
 
-    document.addEventListener('mouseup', () => {
-        if (!dragging) return;
-        dragging = false;
-        handle.classList.remove('dragging');
-        document.body.style.cursor     = '';
-        document.body.style.userSelect = '';
-        const w = sidebar.offsetWidth;
-        if (w > 0 && Math.abs(w - DEFAULT) < 20) {
-            sidebar.style.width = DEFAULT + 'px';
-        }
-    });
-})();
+        document.addEventListener('mouseup', () => {
+            if (!dragging) return;
+            dragging = false;
+            handle.classList.remove('dragging');
+            document.body.style.cursor    = '';
+            document.body.style.userSelect = '';
+            const w = sidebar.offsetWidth;
+            if (w > 0 && Math.abs(w - DEFAULT) < 20) {
+                sidebar.style.width = DEFAULT + 'px';
+            }
+        });
+    })();
 </script>
 
 </body>

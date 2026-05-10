@@ -1,17 +1,36 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-            {{ __('Dashboard') }}
-        </h2>
+        Tableau de bord
     </x-slot>
 
-    <div class="py-12">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
-                <div class="p-6 text-gray-900">
-                    {{ __("You're logged in!") }}
-                </div>
+    <div class="p-6">
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;">
+
+            <div class="rounded-lg p-6 text-white" style="background-color: #001429; border: 1px solid #0a3a6b;">
+                <div class="text-4xl font-bold">{{ $stats['theses'] }}</div>
+                <div class="mt-2 text-sm font-semibold uppercase tracking-wider" style="opacity: 0.75;">Thèses de doctorat</div>
             </div>
+
+            <div class="rounded-lg p-6 text-white" style="background-color: #0a2540; border: 1px solid #0a3a6b;">
+                <div class="text-4xl font-bold">{{ $stats['utilisateurs'] }}</div>
+                <div class="mt-2 text-sm font-semibold uppercase tracking-wider" style="opacity: 0.75;">Utilisateurs</div>
+            </div>
+
+            <div class="rounded-lg p-6 text-white" style="background-color: #1d4ed8;">
+                <div class="text-4xl font-bold">{{ $stats['demandes'] }}</div>
+                <div class="mt-2 text-sm font-semibold uppercase tracking-wider" style="opacity: 0.75;">Demandes Rapporteurs</div>
+            </div>
+
+            <div class="rounded-lg p-6 text-white" style="background-color: #001429; border: 1px solid #0a3a6b;">
+                <div class="text-4xl font-bold">{{ $stats['structures'] }}</div>
+                <div class="mt-2 text-sm font-semibold uppercase tracking-wider" style="opacity: 0.75;">Structures de Recherche</div>
+            </div>
+
+            <div class="rounded-lg p-6 text-white" style="background-color: #0a2540; border: 1px solid #0a3a6b;">
+                <div class="text-4xl font-bold">{{ $stats['formations'] }}</div>
+                <div class="mt-2 text-sm font-semibold uppercase tracking-wider" style="opacity: 0.75;">Formations Doctorales</div>
+            </div>
+
         </div>
     </div>
 </x-app-layout>
