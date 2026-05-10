@@ -9,6 +9,7 @@ use App\Http\Controllers\RoleController;
 use App\Http\Controllers\RoleJuryController;
 use App\Http\Controllers\TheseController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\DemandeRapporteurController;
 
 // Page d'accueil publique
 Route::get('/', function () {
@@ -22,17 +23,7 @@ require __DIR__.'/auth.php';
 Route::middleware(['auth'])->group(function () {
 
     // Dashboard
-    Route::get('/dashboard', function () {
-        $user = auth()->user();
-        if ($user->isDoctorant()) {
-            $these = \App\Models\These::where('cd_apoges', $user->cd_apoge)->first();
-            if ($these) {
-                return redirect()->route('theses.show', $these->cd_ths);
-            }
-        }
-        return view('dashboard');
-    })->name('dashboard');
-
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     // Profil
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
@@ -67,6 +58,7 @@ Route::middleware(['auth'])->group(function () {
 
 // MODULE FATIMA — Structures + Demandes + Dashboard
     Route::resource('structures', StructureRechercheController::class);
+    Route::resource('demandes', DemandeRapporteurController::class);
     Route::get('/accueil', [DashboardController::class, 'index'])->name('accueil');
     // Rôles jury — DOYEN et GEST uniquement
     Route::resource('roles-jury', RoleJuryController::class)

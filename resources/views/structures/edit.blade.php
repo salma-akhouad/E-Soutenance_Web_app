@@ -1,63 +1,74 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-            Modifier la Structure de Recherche
-        </h2>
+        Modifier la Structure de Recherche
     </x-slot>
 
-    <div class="py-12">
-        <div class="max-w-3xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
-                <div class="p-6">
+    <div class="p-6">
+        <div style="max-width: 600px;">
 
-                    @if($errors->any())
-                        <div class="mb-4 bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded">
-                            <ul class="list-disc list-inside">
-                                @foreach($errors->all() as $error)
-                                    <li>{{ $error }}</li>
-                                @endforeach
-                            </ul>
-                        </div>
-                    @endif
+            {{-- Breadcrumb --}}
+            <div style="font-size: 12px; color: #94a3b8; margin-bottom: 20px;">
+                <a href="{{ route('structures.index') }}" style="color: #64748b; text-decoration: none;">Structures</a>
+                <span style="margin: 0 6px;">›</span>
+                <span>Modifier</span>
+            </div>
 
-                    <form method="POST" action="{{ route('structures.update', $structure->cd_sr) }}">
-                        @csrf
-                        @method('PUT')
+            <div style="background: white; border-radius: 8px; border: 1px solid #e2e8f0; padding: 24px;">
 
-                        <div class="mb-4">
-                            <label class="block text-gray-700 font-semibold mb-2">
-                                Code SR
-                            </label>
-                            <input type="text"
-                                   value="{{ $structure->cd_sr }}"
-                                   class="w-full border border-gray-200 rounded px-3 py-2 bg-gray-100"
-                                   disabled>
-                        </div>
+                <h2 style="font-size: 16px; font-weight: 700; color: #0f172a; margin-bottom: 4px;">
+                    Modifier : {{ $structure->cd_sr }}
+                </h2>
+                <p style="font-size: 12px; color: #94a3b8; margin-bottom: 20px;">
+                    Modification de la structure de recherche
+                </p>
 
-                        <div class="mb-6">
-                            <label class="block text-gray-700 font-semibold mb-2">
-                                Libellé <span class="text-red-500">*</span>
-                            </label>
-                            <input type="text"
-                                   name="libelle_sr"
-                                   value="{{ old('libelle_sr', $structure->libelle_sr) }}"
-                                   class="w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:border-blue-500"
-                                   required>
-                        </div>
+                @if($errors->any())
+                    <div style="background-color: #fef2f2; border: 1px solid #fecaca; border-radius: 6px; padding: 12px; margin-bottom: 16px;">
+                        <ul style="margin: 0; padding-left: 16px; font-size: 13px; color: #dc2626;">
+                            @foreach($errors->all() as $error)
+                                <li>{{ $error }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
 
-                        <div class="flex gap-3">
-                            <button type="submit"
-                                    class="bg-yellow-400 hover:bg-yellow-500 text-white font-bold py-2 px-6 rounded">
-                                Mettre à jour
-                            </button>
-                            <a href="{{ route('structures.index') }}"
-                               class="bg-gray-400 hover:bg-gray-600 text-white font-bold py-2 px-6 rounded">
-                                Annuler
-                            </a>
-                        </div>
+                <form method="POST" action="{{ route('structures.update', $structure->cd_sr) }}">
+                    @csrf
+                    @method('PUT')
 
-                    </form>
-                </div>
+                    <div style="margin-bottom: 16px;">
+                        <label style="display: block; font-size: 12px; font-weight: 600; color: #374151; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.05em;">
+                            Code SR
+                        </label>
+                        <input type="text"
+                               value="{{ $structure->cd_sr }}"
+                               disabled
+                               style="width: 100%; padding: 9px 12px; border: 1px solid #e2e8f0; border-radius: 6px; font-size: 13px; color: #94a3b8; background-color: #f8fafc; box-sizing: border-box;">
+                    </div>
+
+                    <div style="margin-bottom: 24px;">
+                        <label style="display: block; font-size: 12px; font-weight: 600; color: #374151; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.05em;">
+                            Libellé <span style="color: #ef4444;">*</span>
+                        </label>
+                        <input type="text"
+                               name="libelle_sr"
+                               value="{{ old('libelle_sr', $structure->libelle_sr) }}"
+                               style="width: 100%; padding: 9px 12px; border: 1px solid #e2e8f0; border-radius: 6px; font-size: 13px; color: #0f172a; box-sizing: border-box;"
+                               required>
+                    </div>
+
+                    <div style="display: flex; gap: 10px;">
+                        <button type="submit"
+                                style="padding: 9px 20px; background-color: #0f172a; color: white; border: none; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer;">
+                            Mettre à jour
+                        </button>
+                        <a href="{{ route('structures.index') }}"
+                           style="padding: 9px 20px; background-color: #f1f5f9; color: #64748b; border-radius: 6px; font-size: 13px; font-weight: 600; text-decoration: none;">
+                            Annuler
+                        </a>
+                    </div>
+
+                </form>
             </div>
         </div>
     </div>
