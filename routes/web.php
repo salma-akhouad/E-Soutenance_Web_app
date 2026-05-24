@@ -8,8 +8,9 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\RoleJuryController;
 use App\Http\Controllers\TheseController;
-use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\DemandeRapporteurController;
+use App\Http\Controllers\DossierController;
+use Illuminate\Support\Facades\Route;
 
 // Page d'accueil publique
 Route::get('/', function () {
@@ -24,6 +25,7 @@ Route::middleware(['auth'])->group(function () {
 
     // Dashboard
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
     // Profil
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
@@ -32,7 +34,6 @@ Route::middleware(['auth'])->group(function () {
     // Thèses — CRUD + transitions d'états
     Route::resource('theses', TheseController::class)
          ->parameters(['theses' => 'these']);
-
     Route::patch('/theses/{these}/valider',
         [TheseController::class, 'valider'])->name('theses.valider');
     Route::get('/theses/{these}/jury',
@@ -56,12 +57,20 @@ Route::middleware(['auth'])->group(function () {
     Route::resource('organismes', OrganismeController::class)
          ->middleware('check.role:DOYEN,GEST');
 
-// MODULE FATIMA — Structures + Demandes + Dashboard
+    // MODULE FATIMA — Structures + Demandes + Dashboard
     Route::resource('structures', StructureRechercheController::class);
     Route::resource('demandes', DemandeRapporteurController::class);
-    Route::get('/accueil', [DashboardController::class, 'index'])->name('accueil');
+
     // Rôles jury — DOYEN et GEST uniquement
     Route::resource('roles-jury', RoleJuryController::class)
          ->middleware('check.role:DOYEN,GEST');
+
+    // MODULE NOUR — DossierController
+    Route::post('/theses/{these}/upload', [DossierController::class, 'upload'])
+         ->name('dossier.upload');
+    Route::patch('/documents/{document}/valider', [DossierController::class, 'validerDocument'])
+         ->name('dossier.valider');
+    Route::get('/documents/{document}/download', [DossierController::class, 'download'])
+         ->name('dossier.download');
 
 });

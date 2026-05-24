@@ -23,11 +23,14 @@ class These extends Model
         'cd_sr',
         'cd_form',
         'cd_apoges', 
+        'corrections_requises',
+        'cd_per_suivi_corrections',
     ];
 
     protected $casts = [
         'date_sou_ths'  => 'date',
         'date_des_rapp' => 'date',
+        'corrections_requises' => 'boolean',
     ];
 
     // États du workflow — référence commune pour toute l'équipe

@@ -17,6 +17,8 @@ class Document extends Model
         'type_doc',
         'path_doc',
         'cd_ths',
+        'statut_doc',
+        'commentaire_doc',
     ];
 
     protected $casts = [
@@ -35,6 +37,12 @@ class Document extends Model
     const TYPE_ANNEXE5           = 'annexe5';
     const TYPE_ANNEXE6           = 'annexe6';
     const TYPE_THESE_FINALE      = 'these_finale';
+
+    // Statuts des documents
+    const STATUT_EN_ATTENTE = 'en_attente';
+    const STATUT_SOUMIS     = 'soumis';
+    const STATUT_VALIDE     = 'valide';
+    const STATUT_REJETE     = 'rejete';
 
     public function these()
     {
