@@ -87,7 +87,7 @@
                 </div>
 
                 {{-- Dashboard — tous les rôles --}}
-                <a href="{{ route('accueil') }}"
+                <a href="{{ route('dashboard') }}"
                    class="flex items-center px-[18px] py-[9px] text-[13px] border-l-2 transition-colors whitespace-nowrap
                           {{ request()->routeIs('dashboard') ? 'text-white font-semibold bg-white/[0.07] border-[#60A5FA]' : 'text-white/60 border-transparent hover:text-white/85 hover:bg-white/[0.04]' }}">
                     Tableau de bord
@@ -153,6 +153,11 @@
                    class="flex items-center px-[18px] py-[9px] text-[13px] border-l-2 transition-colors whitespace-nowrap
                           {{ request()->routeIs('register') ? 'text-white font-semibold bg-white/[0.07] border-[#60A5FA]' : 'text-white/60 border-transparent hover:text-white/85 hover:bg-white/[0.04]' }}">
                     Créer un compte
+                </a> 
+                <a href="{{ route('statistiques.index') }}"
+                   class="flex items-center px-[18px] py-[9px] text-[13px] border-l-2 transition-colors whitespace-nowrap
+                          {{ request()->routeIs('statistiques.*') ? 'text-white font-semibold bg-white/[0.07] border-[#60A5FA]' : 'text-white/60 border-transparent hover:text-white/85 hover:bg-white/[0.04]' }}">
+                    Statistiques
                 </a>
                 @endif
 

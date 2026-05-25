@@ -11,6 +11,7 @@ use App\Http\Controllers\TheseController;
 use App\Http\Controllers\DemandeRapporteurController;
 use App\Http\Controllers\DossierController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\StatistiqueController;
 
 // Page d'accueil publique
 Route::get('/', function () {
@@ -73,4 +74,10 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/documents/{document}/download', [DossierController::class, 'download'])
          ->name('dossier.download');
 
+
+
+     // Statistiques — GEST uniquement
+Route::get('/statistiques', [StatistiqueController::class, 'index'])
+     ->name('statistiques.index')
+     ->middleware('check.role:GEST');
 });

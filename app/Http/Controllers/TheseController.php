@@ -40,12 +40,13 @@ class TheseController extends Controller
             // GEST voit TOUT — il gère l'ensemble des dossiers
             // aucun filtre ajouté
 
-        } elseif ($user->isDirecteur() && $user->cd_per) {
-            // DIR voit seulement les thèses qu'il supervise (principal ou co-directeur)
-            $query->where(function ($q) use ($user) {
-                $q->where('personnel_dir', $user->cd_per)
-                    ->orWhere('personnel_co_dir', $user->cd_per);
-            });
+        }  elseif ($user->isDirecteur()) {
+    if ($user->cd_per) {
+        $query->where(function ($q) use ($user) {
+            $q->where('personnel_dir', $user->cd_per)
+              ->orWhere('personnel_co_dir', $user->cd_per);
+        });
+    }
 
         } elseif ($user->isDoyen()) {
             // DOYEN voit uniquement les thèses validées — son rôle commence ici
