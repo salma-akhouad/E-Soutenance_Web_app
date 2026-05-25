@@ -25,6 +25,7 @@ class These extends Model
         'cd_apoges', 
         'corrections_requises',
         'cd_per_suivi_corrections',
+        'dspace_handle',
     ];
 
     protected $casts = [

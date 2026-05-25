@@ -74,7 +74,18 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/documents/{document}/download', [DossierController::class, 'download'])
          ->name('dossier.download');
 
-
+     // TEST DSPACE — à supprimer après
+Route::get('/test-dspace', function() {
+    $dspace = new \App\Services\DSpaceService();
+    $result = $dspace->deposerThese([
+        'titre'     => 'Test Thèse E-Soutenance FSTM',
+        'auteur'    => 'Doctorant Test',
+        'directeur' => 'Pr. Test',
+        'date'      => now()->format('Y-m-d'),
+        'resume'    => 'Thèse de test depuis E-Soutenance',
+    ]);
+    dd($result);
+})->middleware('auth');
 
      // Statistiques — GEST uniquement
 Route::get('/statistiques', [StatistiqueController::class, 'index'])

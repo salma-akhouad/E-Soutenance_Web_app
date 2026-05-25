@@ -48,19 +48,17 @@
                     <p class="text-[13px] font-semibold text-gray-800">Mes documents</p>
                     <p class="text-[11px] text-gray-400">Statut de chaque pièce du dossier</p>
                 </div>
-
-                @php
-                    $annexes = [
-                        'annexe1' => 'Demande d\'autorisation de soutenance',
-                        'annexe2' => 'Proposition de rapporteurs',
-                        'annexe3' => 'Membres du jury',
-                        'annexe4' => 'PV de soutenance',
-                        'annexe5' => 'Avis du jury',
-                        'annexe6' => 'Attestation corrections',
-                    ];
-                @endphp
-
-                @foreach($annexes as $type => $label)
+             @php
+                $annexes = [
+    'annexe1' => ['label' => 'Demande d\'autorisation de soutenance', 'upload' => true],
+    'annexe2' => ['label' => 'Proposition de rapporteurs',            'upload' => false],
+    'annexe3' => ['label' => 'Membres du jury',                       'upload' => false],
+    'annexe4' => ['label' => 'PV de soutenance',                      'upload' => false],
+    'annexe5' => ['label' => 'Avis du jury',                          'upload' => false],
+    'annexe6' => ['label' => 'Attestation corrections',               'upload' => false],
+];
+ @endphp
+                @foreach($annexes as $type => $annexe)
                     @php
                         $doc = isset($these->documents) ? $these->documents->where('type_doc', $type)->first() : null;
                     @endphp
@@ -80,14 +78,14 @@
                                 </svg>
                             </div>
                             <div>
-                                <p class="text-[12px] font-medium text-gray-800">{{ $label }}</p>
+                                <p class="text-[12px] font-medium text-gray-800">{{ $annexe['label'] }}</p>
                                 @if($doc && $doc->statut_doc === 'rejete' && $doc->commentaire_doc)
                                     <p class="text-[11px] text-red-500">{{ $doc->commentaire_doc }}</p>
                                 @endif
                             </div>
                         </div>
                         <div class="flex items-center gap-2 flex-shrink-0">
-                            @if(!$doc || in_array($doc->statut_doc ?? '', ['en_attente', 'rejete']))
+                            @if($annexe['upload'] && (!$doc || in_array($doc->statut_doc ?? '', ['en_attente', 'rejete'])))
                                 @if(in_array($these->eta_ths, ['depose', 'valide']))
                                     <form action="{{ route('dossier.upload', $these->cd_ths) }}"
                                           method="POST" enctype="multipart/form-data"
