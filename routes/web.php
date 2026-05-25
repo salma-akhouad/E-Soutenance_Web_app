@@ -18,6 +18,16 @@ Route::get('/', function () {
     return view('welcome');
 });
 
+    // Page publique des soutenances — accessible sans connexion
+Route::get('/soutenances', function () {
+    $theses = \App\Models\These::with(['directeur', 'formation'])
+        ->where('eta_ths', 'soutenance_planifiee')
+        ->orderBy('date_sou_ths')
+        ->get();
+    return view('soutenances.public', compact('theses'));
+})->name('soutenances.public');
+
+
 // Routes auth générées par Breeze
 require __DIR__.'/auth.php';
 
@@ -87,8 +97,9 @@ Route::get('/test-dspace', function() {
     dd($result);
 })->middleware('auth');
 
-     // Statistiques — GEST uniquement
+    // Statistiques — GEST uniquement
 Route::get('/statistiques', [StatistiqueController::class, 'index'])
      ->name('statistiques.index')
      ->middleware('check.role:GEST');
 });
+
