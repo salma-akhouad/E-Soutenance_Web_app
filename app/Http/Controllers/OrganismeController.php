@@ -26,13 +26,12 @@ class OrganismeController extends Controller
             'intitule_org' => 'required|string|max:255',
             'ville_org'    => 'required|string|max:100',
         ]);
-
+    
         Organisme::create($validated);
-
+    
         return redirect()->route('organismes.index')
                          ->with('success', 'Organisme créé!');
     }
-
     public function show($id)
     {
         $organisme = Organisme::with('personnels')->findOrFail($id);
@@ -45,17 +44,18 @@ class OrganismeController extends Controller
         return view('organismes.edit', compact('organisme'));
     }
 
-    public function update(Request $request, $id)
-    {
-        $organisme = Organisme::findOrFail($id);
+   
+public function update(Request $request, $id)
+{
+    $organisme = Organisme::findOrFail($id);
 
-        $validated = $request->validate([
-            'abrev_org'    => 'required|string|max:20|unique:organismes,abrev_org,' . $id . ',cd_org',
-            'intitule_org' => 'required|string|max:255',
-            'ville_org'    => 'required|string|max:100',
-        ]);
+    $validated = $request->validate([
+        'abrev_org'    => 'nullable|string|max:20|unique:organismes,abrev_org,' . $id . ',cd_org',
+        'intitule_org' => 'required|string|max:200',
+        'ville_org'    => 'nullable|string|max:100',
+    ]);
 
-        $organisme->update($validated);
+    $organisme->update($validated);
 
         return redirect()->route('organismes.show', $organisme->cd_org)
                          ->with('success', 'Organisme mis à jour!');
