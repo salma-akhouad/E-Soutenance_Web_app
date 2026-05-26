@@ -241,6 +241,12 @@
             ✓ {{ session('success') }}
         </div>
     @endif
+    @if (session('warning'))
+        <div
+            class="mb-5 bg-white border border-amber-100 border-l-2 border-l-amber-500 px-4 py-3 rounded-lg text-[12px] text-amber-700">
+            ⚠ {{ session('warning') }}
+        </div>
+    @endif
     @if (session('error'))
         <div
             class="mb-5 bg-white border border-red-100 border-l-2 border-l-red-500 px-4 py-3 rounded-lg text-[12px] text-red-700 anim-1">

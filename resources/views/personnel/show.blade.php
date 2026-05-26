@@ -165,9 +165,6 @@
             </div>
 
         </div>
-            </div>
-
-        </div>
 
         <div class="mt-4">
             <a href="{{ route('personnels.index') }}"
@@ -175,50 +172,34 @@
                 ← Retour à la liste
             </a>
         </div>
-
-        {{-- Modal identique à Salma --}}
-        <div x-data="{
-            open: false,
-            title: '',
-            message: '',
-            action: '',
-            method: 'POST',
-            openModal(title, message, action, method = 'POST') {
-                this.title = title;
-                this.message = message;
-                this.action = action;
-                this.method = method;
-                this.open = true;
-            },
-            confirm() { this.$refs.confirmForm.submit(); }
-        }"
-        x-on:open-modal.window="openModal($event.detail.title,$event.detail.message,$event.detail.action,$event.detail.method)"
-        x-show="open"
-        x-transition:enter="transition ease-out duration-200"
-        x-transition:enter-start="opacity-0"
-        x-transition:enter-end="opacity-100"
-        class="fixed inset-0 z-50 flex items-center justify-center"
-        style="display:none">
-
-            <div class="absolute inset-0 bg-[#001429]/20 backdrop-blur-sm" @click="open=false"></div>
+{{-- Modal confirmation --}}
+        <div x-show="open"
+             class="fixed inset-0 z-50 flex items-center justify-center"
+             style="display:none"
+             x-transition:enter="transition ease-out duration-200"
+             x-transition:enter-start="opacity-0"
+             x-transition:enter-end="opacity-100">
+            <div class="absolute inset-0 bg-[#001429]/20 backdrop-blur-sm"
+                 @click="open = false"></div>
             <div class="relative bg-white rounded-2xl shadow-xl border border-gray-100 p-7 max-w-sm w-full mx-4 z-10"
-                x-transition:enter="transition ease-out duration-200"
-                x-transition:enter-start="opacity-0 scale-95"
-                x-transition:enter-end="opacity-100 scale-100">
-
+                 x-transition:enter="transition ease-out duration-200"
+                 x-transition:enter-start="opacity-0 scale-95"
+                 x-transition:enter-end="opacity-100 scale-100">
                 <h3 style="font-family:'Source Serif 4',Georgia,serif;font-size:16px;font-weight:600;color:#001429;margin-bottom:8px"
                     x-text="title"></h3>
-                <p style="font-size:13px;color:#64748B;margin-bottom:24px;line-height:1.6" x-text="message"></p>
-
+                <p style="font-size:13px;color:#64748B;margin-bottom:24px;line-height:1.6"
+                   x-text="message"></p>
                 <div class="flex gap-3 justify-end">
-                    <button @click="open=false" class="btn-action btn-muted">Annuler</button>
+                    <button @click="open = false" class="btn-action btn-muted">Annuler</button>
                     <button @click="confirm()" class="btn-action btn-navy">Confirmer</button>
                 </div>
-
                 <form x-ref="confirmForm" :action="action" method="POST" style="display:none">
                     @csrf
-                    <input type="hidden" name="_method" :value="method">
+                    @method('DELETE')
                 </form>
             </div>
         </div>
+
+    </div>{{-- fin x-data --}}
+
 </x-app-layout>

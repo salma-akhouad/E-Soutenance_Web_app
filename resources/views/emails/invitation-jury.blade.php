@@ -21,15 +21,16 @@
     </div>
 
     <div class="content">
-        <p>Madame / Monsieur <strong>{{ $membre->prenom_per }} {{ $membre->nom_per }}</strong>,</p>
+        <p>Madame / Monsieur <strong>{{ $membre->lib_pren_per }} {{ $membre->lib_nom_per }}</strong>,</p>
 
         <p>Nous avons l'honneur de vous inviter à participer au <strong>jury de soutenance</strong> de la thèse suivante :</p>
 
         <div class="info-box">
             <p><strong>Sujet :</strong> {{ $these->sjt_ths }}</p>
             <p><strong>Code thèse :</strong> {{ $these->cd_ths }}</p>
-            <p><strong>Formation :</strong> {{ $these->formation->intitule_from ?? '—' }}</p>
-            <p><strong>Date prévue :</strong> {{ $these->date_sout_ths ?? 'À confirmer' }}</p>
+            <p><strong>Formation :</strong> {{ $these->formation->intitule_form
+            ?? '—' }}</p>
+            <p><strong>Date prévue :</strong> {{ $these->date_sou_ths ?? 'À confirmer' }}</p>
         </div>
 
         <p>Nous vous remercions de confirmer votre disponibilité dans les meilleurs délais.</p>

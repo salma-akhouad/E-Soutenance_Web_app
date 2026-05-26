@@ -8,9 +8,9 @@ use App\Models\RoleJury;
 use App\Models\StructureRecherche;
 use App\Models\These;
 use App\Models\TheseJuryPersonnel;
+use App\Services\DSpaceService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
-use App\Services\DSpaceService;
 
 class TheseController extends Controller
 {
@@ -41,13 +41,13 @@ class TheseController extends Controller
             // GEST voit TOUT — il gère l'ensemble des dossiers
             // aucun filtre ajouté
 
-        }  elseif ($user->isDirecteur()) {
-    if ($user->cd_per) {
-        $query->where(function ($q) use ($user) {
-            $q->where('personnel_dir', $user->cd_per)
-              ->orWhere('personnel_co_dir', $user->cd_per);
-        });
-    }
+        } elseif ($user->isDirecteur()) {
+            if ($user->cd_per) {
+                $query->where(function ($q) use ($user) {
+                    $q->where('personnel_dir', $user->cd_per)
+                        ->orWhere('personnel_co_dir', $user->cd_per);
+                });
+            }
 
         } elseif ($user->isDoyen()) {
             // DOYEN voit uniquement les thèses validées — son rôle commence ici
@@ -368,7 +368,14 @@ class TheseController extends Controller
             ->latest('updated_at')
             ->first();
 
+        if (! $dernierRapport) {
+            return back()->with('error', 'Aucun rapport favorable trouvé pour cette thèse.');
+        }
+
         $dateMin = Carbon::parse($dernierRapport->updated_at)->addDays(20);
+        if (! $dernierRapport) {
+            return back()->with('error', 'Aucun rapport favorable trouvé pour cette thèse.');
+        }
 
         if (Carbon::parse($request->date_sou_ths)->isBefore($dateMin)) {
             return back()->with('error',
@@ -437,41 +444,41 @@ class TheseController extends Controller
      * ETAT_SOUTENU → ETAT_CLOTURE
      */
     public function cloturer(These $these)
-{
-    if (! auth()->user()->isChargeGestion()) {
-        abort(403);
-    }
-    if ($these->eta_ths !== These::ETAT_SOUTENU) {
-        abort(403);
-    }
+    {
+        if (! auth()->user()->isChargeGestion()) {
+            abort(403);
+        }
+        if ($these->eta_ths !== These::ETAT_SOUTENU) {
+            abort(403);
+        }
 
-    $dateLimite = Carbon::parse($these->date_sou_ths)->addMonths(2);
-    if (now()->isAfter($dateLimite)) {
-        return back()->with('error', 'Le délai de 2 mois après soutenance est dépassé.');
-    }
+        $dateLimite = Carbon::parse($these->date_sou_ths)->addMonths(2);
+        if (now()->isAfter($dateLimite)) {
+            return back()->with('error', 'Le délai de 2 mois après soutenance est dépassé.');
+        }
 
-    // Dépôt automatique dans DSpace
-    $dspace = new DSpaceService();
-    $result = $dspace->deposerThese([
-        'titre'     => $these->sjt_ths,
-        'auteur'    => $these->cd_apoges ?? 'Doctorant FSTM',
-        'directeur' => $these->directeur->lib_nom_per ?? '—',
-        'date'      => now()->format('Y-m-d'),
-        'resume'    => 'Thèse de doctorat soutenue à la FSTM Mohammedia',
-    ]);
-
-    if ($result['success']) {
-        $these->update([
-            'eta_ths'      => These::ETAT_CLOTURE,
-            'dspace_handle'=> $result['handle'] ?? null,
+        // Dépôt automatique dans DSpace
+        $dspace = new DSpaceService;
+        $result = $dspace->deposerThese([
+            'titre' => $these->sjt_ths,
+            'auteur' => $these->cd_apoges ?? 'Doctorant FSTM',
+            'directeur' => $these->directeur->lib_nom_per ?? '—',
+            'date' => now()->format('Y-m-d'),
+            'resume' => 'Thèse de doctorat soutenue à la FSTM Mohammedia',
         ]);
 
-        return back()->with('success', 'Dossier clôturé et thèse déposée dans DSpace. Handle : ' . ($result['handle'] ?? 'N/A'));
+        if ($result['success']) {
+            $these->update([
+                'eta_ths' => These::ETAT_CLOTURE,
+                'dspace_handle' => $result['handle'] ?? null,
+            ]);
+
+            return back()->with('success', 'Dossier clôturé et thèse déposée dans DSpace. Handle : '.($result['handle'] ?? 'N/A'));
+        }
+
+        // DSpace a échoué mais on clôture quand même
+        $these->update(['eta_ths' => These::ETAT_CLOTURE]);
+
+        return back()->with('warning', 'Dossier clôturé mais le dépôt DSpace a échoué. À réessayer manuellement.');
     }
-
-    // DSpace a échoué mais on clôture quand même
-    $these->update(['eta_ths' => These::ETAT_CLOTURE]);
-
-    return back()->with('warning', 'Dossier clôturé mais le dépôt DSpace a échoué. À réessayer manuellement.');
-}
 }

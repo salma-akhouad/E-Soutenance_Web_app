@@ -21,7 +21,7 @@ class OrganismeController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'cd_org'       => 'required|string|max:20|unique:organismes,cd_org',
+            'cd_org'       => 'required|string|max:10|unique:organismes,cd_org',
             'abrev_org'    => 'required|string|max:20|unique:organismes,abrev_org',
             'intitule_org' => 'required|string|max:255',
             'ville_org'    => 'required|string|max:100',
@@ -57,7 +57,7 @@ class OrganismeController extends Controller
 
         $organisme->update($validated);
 
-        return redirect()->route('organismes.show', $id)
+        return redirect()->route('organismes.show', $organisme->cd_org)
                          ->with('success', 'Organisme mis à jour!');
     }
 

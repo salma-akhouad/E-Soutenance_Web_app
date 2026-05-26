@@ -1,97 +1,121 @@
 <x-app-layout>
+
     <x-slot name="header">
-        Structures de Recherche
+        Principal &rsaquo; <span class="font-semibold text-[#001429]">Structures de recherche</span>
     </x-slot>
 
-    <div class="p-6" x-data="{ deleteId: null, showModal: false }">
-
-        {{-- Message succès --}}
-        @if(session('success'))
-            <div class="mb-4 px-4 py-3 rounded text-sm font-medium"
-                 style="background-color: #dcfce7; color: #166534; border: 1px solid #86efac;">
-                {{ session('success') }}
-            </div>
-        @endif
-
-        {{-- Header --}}
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-            <div>
-                <h1 style="font-size: 22px; font-weight: 700; color: #0f172a;">Structures de Recherche</h1>
-                <p style="font-size: 13px; color: #94a3b8; margin-top: 2px;">Gérer les laboratoires de recherche</p>
-            </div>
+    <div class="flex items-start justify-between mb-5">
+        <div>
+            <h1 class="text-[20px] font-semibold text-gray-900"
+                style="font-family:'Source Serif 4',Georgia,serif">
+                Structures de recherche
+            </h1>
+            <p class="text-[12px] text-gray-400 mt-1">
+                Gérer les laboratoires et unités de recherche
+            </p>
+        </div>
+        @if(auth()->user()->isDoyen() || auth()->user()->isChargeGestion())
             <a href="{{ route('structures.create') }}"
-               style="background-color: #0f172a; color: white; padding: 8px 16px; border-radius: 6px; font-size: 13px; font-weight: 600; text-decoration: none;">
-                + Nouveau laboratoire
+               class="bg-[#001429] hover:bg-[#002244] text-white text-[12px] font-semibold px-4 py-2 rounded-lg transition-colors">
+                + Nouvelle structure
             </a>
-        </div>
+        @endif
+    </div>
 
-        {{-- Table --}}
-        <div style="background: white; border-radius: 8px; border: 1px solid #e2e8f0; overflow: hidden;">
-            <table style="width: 100%; border-collapse: collapse;">
-                <thead>
-                    <tr style="background-color: #f8fafc; border-bottom: 1px solid #e2e8f0;">
-                        <th style="padding: 12px 16px; text-align: left; font-size: 11px; font-weight: 600; color: #64748b; text-transform: uppercase; letter-spacing: 0.05em;">Code</th>
-                        <th style="padding: 12px 16px; text-align: left; font-size: 11px; font-weight: 600; color: #64748b; text-transform: uppercase; letter-spacing: 0.05em;">Libellé</th>
-                        <th style="padding: 12px 16px; text-align: right; font-size: 11px; font-weight: 600; color: #64748b; text-transform: uppercase; letter-spacing: 0.05em;">Actions</th>
+    @if(session('success'))
+        <div class="mb-5 bg-white border border-green-100 border-l-2 border-l-green-500 px-4 py-3 rounded-lg text-[12px] text-green-700">
+            ✓ {{ session('success') }}
+        </div>
+    @endif
+    @if(session('error'))
+        <div class="mb-5 bg-white border border-red-100 border-l-2 border-l-red-500 px-4 py-3 rounded-lg text-[12px] text-red-700">
+            {{ session('error') }}
+        </div>
+    @endif
+
+    <div class="bg-white border border-[#E8EDF3] rounded-xl overflow-hidden"
+         x-data="{ deleteId: null, showModal: false }">
+        <table style="width:100%;border-collapse:collapse">
+            <thead>
+                <tr style="background:#FAFBFC;border-bottom:1px solid #EEF2F7">
+                    <th style="padding:9px 14px;text-align:left;font-size:10.5px;font-weight:700;color:#94A3B8;text-transform:uppercase;letter-spacing:0.6px;border-right:1px solid #EEF2F7">Code</th>
+                    <th style="padding:9px 14px;text-align:left;font-size:10.5px;font-weight:700;color:#94A3B8;text-transform:uppercase;letter-spacing:0.6px;border-right:1px solid #EEF2F7">Libellé</th>
+                    @if(auth()->user()->isDoyen() || auth()->user()->isChargeGestion())
+                        <th style="padding:9px 14px;text-align:right;font-size:10.5px;font-weight:700;color:#94A3B8;text-transform:uppercase;letter-spacing:0.6px">Actions</th>
+                    @endif
+                </tr>
+            </thead>
+            <tbody>
+                @forelse($structures as $structure)
+                    <tr style="border-bottom:0.5px solid #F1F5F9;transition:background 0.1s"
+                        onmouseover="this.style.background='#FAFBFD'"
+                        onmouseout="this.style.background=''">
+                        <td style="padding:10px 14px;border-right:1px solid #F1F5F9">
+                            <span style="font-family:monospace;font-size:10.5px;font-weight:700;color:#001429;background:#EFF6FF;padding:2px 7px;border-radius:4px">
+                                {{ $structure->cd_sr }}
+                            </span>
+                        </td>
+                        <td style="padding:10px 14px;font-size:13px;color:#374151;border-right:1px solid #F1F5F9">
+                            {{ $structure->libelle_sr }}
+                        </td>
+                        @if(auth()->user()->isDoyen() || auth()->user()->isChargeGestion())
+                            <td style="padding:10px 14px;text-align:right">
+                                <div style="display:flex;gap:5px;justify-content:flex-end">
+                                    <a href="{{ route('structures.edit', $structure->cd_sr) }}"
+                                       style="font-size:10.5px;font-weight:600;color:#001429;border:0.5px solid #C7D7F0;background:#fff;padding:3px 8px;border-radius:5px;text-decoration:none;white-space:nowrap">
+                                        Éditer
+                                    </a>
+                                    <button @click="deleteId = '{{ $structure->cd_sr }}'; showModal = true"
+                                            style="font-size:10.5px;font-weight:600;color:#B91C1C;border:0.5px solid #FECACA;background:#fff;padding:3px 8px;border-radius:5px;cursor:pointer;white-space:nowrap">
+                                        Supprimer
+                                    </button>
+                                </div>
+                            </td>
+                        @endif
                     </tr>
-                </thead>
-                <tbody>
-                    @forelse($structures as $structure)
-                        <tr style="border-bottom: 1px solid #f1f5f9;">
-                            <td style="padding: 14px 16px; font-size: 13px; font-weight: 600; color: #0f172a;">
-                                <span style="background-color: #f1f5f9; padding: 2px 8px; border-radius: 4px; font-family: monospace;">
-                                    {{ $structure->cd_sr }}
-                                </span>
-                            </td>
-                            <td style="padding: 14px 16px; font-size: 13px; color: #334155;">
-                                {{ $structure->libelle_sr }}
-                            </td>
-                            <td style="padding: 14px 16px; text-align: right;">
-                                <a href="{{ route('structures.edit', $structure->cd_sr) }}"
-                                   style="font-size: 12px; color: #3b82f6; margin-right: 12px; text-decoration: none; font-weight: 500;">
-                                    Éditer
-                                </a>
-                                <button @click="deleteId = '{{ $structure->cd_sr }}'; showModal = true"
-                                        style="font-size: 12px; color: #ef4444; background: none; border: none; cursor: pointer; font-weight: 500;">
-                                    Supprimer
-                                </button>
-                            </td>
-                        </tr>
-                    @empty
-                        <tr>
-                            <td colspan="3" style="padding: 40px; text-align: center; color: #94a3b8; font-size: 13px;">
-                                Aucune structure enregistrée.
-                            </td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
+                @empty
+                    <tr>
+                        <td colspan="{{ (auth()->user()->isDoyen() || auth()->user()->isChargeGestion()) ? 3 : 2 }}"
+                            style="padding:48px;text-align:center;color:#94A3B8;font-size:13px;font-style:italic">
+                            Aucune structure enregistrée.
+                        </td>
+                    </tr>
+                @endforelse
+            </tbody>
+        </table>
 
-        {{-- Modale suppression Alpine.js --}}
-        <div x-show="showModal"
-             style="position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 50;">
-            <div style="background: white; border-radius: 10px; padding: 24px; width: 380px; box-shadow: 0 20px 40px rgba(0,0,0,0.15);">
-                <h3 style="font-size: 16px; font-weight: 700; color: #0f172a; margin-bottom: 8px;">Confirmer la suppression</h3>
-                <p style="font-size: 13px; color: #64748b; margin-bottom: 20px;">
-                    Voulez-vous vraiment supprimer cette structure ? Cette action est irréversible.
+        {{-- Modal suppression --}}
+        <div x-show="showModal" class="fixed inset-0 z-50 flex items-center justify-center" style="display:none"
+             x-transition:enter="transition ease-out duration-200"
+             x-transition:enter-start="opacity-0"
+             x-transition:enter-end="opacity-100">
+            <div class="absolute inset-0 bg-[#001429]/20 backdrop-blur-sm" @click="showModal = false"></div>
+            <div class="relative bg-white rounded-2xl shadow-xl border border-gray-100 p-7 max-w-sm w-full mx-4 z-10"
+                 x-transition:enter="transition ease-out duration-200"
+                 x-transition:enter-start="opacity-0 scale-95"
+                 x-transition:enter-end="opacity-100 scale-100">
+                <h3 style="font-family:'Source Serif 4',Georgia,serif;font-size:16px;font-weight:600;color:#001429;margin-bottom:8px">
+                    Supprimer cette structure
+                </h3>
+                <p style="font-size:13px;color:#64748B;margin-bottom:24px;line-height:1.6">
+                    Confirmez-vous la suppression ? Cette action est irréversible.
                 </p>
-                <div style="display: flex; gap: 10px; justify-content: flex-end;">
+                <div class="flex gap-3 justify-end">
                     <button @click="showModal = false"
-                            style="padding: 8px 16px; border-radius: 6px; font-size: 13px; font-weight: 500; border: 1px solid #e2e8f0; color: #64748b; cursor: pointer; background: white;">
+                            class="text-[12px] font-medium text-gray-500 border border-gray-200 px-4 py-2 rounded-lg hover:bg-gray-50 transition-colors">
                         Annuler
                     </button>
                     <form :action="'/structures/' + deleteId" method="POST">
                         @csrf
                         @method('DELETE')
                         <button type="submit"
-                                style="padding: 8px 16px; border-radius: 6px; font-size: 13px; font-weight: 500; background-color: #ef4444; color: white; border: none; cursor: pointer;">
-                            Supprimer
+                                class="text-[12px] font-semibold text-white bg-[#001429] hover:bg-[#002244] px-4 py-2 rounded-lg transition-colors">
+                            Confirmer
                         </button>
                     </form>
                 </div>
             </div>
         </div>
-
     </div>
+
 </x-app-layout>

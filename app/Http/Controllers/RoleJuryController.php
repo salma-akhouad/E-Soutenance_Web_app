@@ -34,6 +34,8 @@ class RoleJuryController extends Controller
             'cd_roj' => ['required', 'string', 'max:10', 'unique:role_jurys,cd_roj'],
             'lib_roj' => ['required', 'string', 'max:100'],
             'lic_roj' => ['nullable', 'string', 'max:20'],
+            'lib_roj_arb' => ['nullable', 'string', 'max:100'],
+            'lic_roj_arb' => ['nullable', 'string', 'max:20'],
         ]);
 
         RoleJury::create([
@@ -78,6 +80,8 @@ class RoleJuryController extends Controller
         $request->validate([
             'lib_roj' => ['required', 'string', 'max:100'],
             'lic_roj' => ['nullable', 'string', 'max:20'],
+            'lib_roj_arb' => ['nullable', 'string', 'max:100'],
+            'lic_roj_arb' => ['nullable', 'string', 'max:20'],
         ]);
 
         $rolesJury->update([

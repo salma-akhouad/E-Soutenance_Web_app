@@ -21,14 +21,14 @@
     </div>
 
     <div class="content">
-        <p>Madame / Monsieur <strong>{{ $rapporteur->prenom_per }} {{ $rapporteur->nom_per }}</strong>,</p>
+        <p>Madame / Monsieur <strong>{{ $rapporteur->lib_pren_per }} {{ $rapporteur->lib_nom_per }}</strong>,</p>
 
         <p>Nous vous informons que vous avez été désigné(e) comme <strong>rapporteur</strong> pour la thèse suivante :</p>
 
         <div class="info-box">
             <p><strong>Sujet :</strong> {{ $these->sjt_ths }}</p>
             <p><strong>Code thèse :</strong> {{ $these->cd_ths }}</p>
-            <p><strong>Formation :</strong> {{ $these->formation->intitule_from ?? '—' }}</p>
+            <p><strong>Formation :</strong> {{ $these->formation->intitule_form ?? '—' }}</p>
         </div>
 
         <p>Nous vous remercions de votre disponibilité et comptons sur votre expertise pour évaluer ce travail.</p>

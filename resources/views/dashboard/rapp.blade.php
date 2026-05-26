@@ -96,7 +96,7 @@
                                 <div class="h-full bg-amber-500 rounded-full"
                                      style="width:{{ max(5, (30 - $joursRestants) / 30 * 100) }}%"></div>
                             </div>
-                            <a href="{{ route('demandes.edit', $demande->id) }}"
+                            <a href="{{ route('demandes.edit',  $demande->id_dem_rap) }}"
                                class="block text-center text-[12px] font-semibold text-white bg-[#001429] px-4 py-2 rounded-lg hover:bg-[#002244] transition-colors">
                                 Soumettre rapport →
                             </a>

@@ -16,7 +16,7 @@
                         </label>
                         <input type="text" name="cd_org" value="{{ old('cd_org') }}"
                                maxlength="10" required
-                               class="w-full text-[13px] border border-[#E8EDF3] rounded-lg px-3 py-2 focus:outline-none focus:border-blue-400 @error('cd_org') border-red-400 @enderror">
+                               class="w-full text-[13px] border border-[#E8EDF3] rounded-lg px-3 py-2 focus:outline-none focus:border-[#001429] @error('cd_org') border-red-400 @enderror">
                         @error('cd_org')<p class="text-red-500 text-[11px] mt-1">{{ $message }}</p>@enderror
                     </div>
 
@@ -26,7 +26,7 @@
                         </label>
                         <input type="text" name="abrev_org" value="{{ old('abrev_org') }}"
                                maxlength="20"
-                               class="w-full text-[13px] border border-[#E8EDF3] rounded-lg px-3 py-2 focus:outline-none focus:border-blue-400 @error('abrev_org') border-red-400 @enderror">
+                               class="w-full text-[13px] border border-[#E8EDF3] rounded-lg px-3 py-2 focus:outline-none focus:border-[#001429] @error('abrev_org') border-red-400 @enderror">
                         @error('abrev_org')<p class="text-red-500 text-[11px] mt-1">{{ $message }}</p>@enderror
                     </div>
 
@@ -35,14 +35,14 @@
                         <input type="text" name="intitule_org" value="{{ old('intitule_org') }}"
                                maxlength="200" required
                                placeholder="Faculté des Sciences et Techniques..."
-                               class="w-full text-[13px] border border-[#E8EDF3] rounded-lg px-3 py-2 focus:outline-none focus:border-blue-400 @error('intitule_org') border-red-400 @enderror">
+                               class="w-full text-[13px] border border-[#E8EDF3] rounded-lg px-3 py-2 focus:outline-none focus:border-[#001429] @error('intitule_org') border-red-400 @enderror">
                         @error('intitule_org')<p class="text-red-500 text-[11px] mt-1">{{ $message }}</p>@enderror
                     </div>
 
                     <div>
                         <label class="block text-[12px] font-medium text-gray-600 mb-1">Ville</label>
                         <input type="text" name="ville_org" value="{{ old('ville_org') }}"
-                               class="w-full text-[13px] border border-[#E8EDF3] rounded-lg px-3 py-2 focus:outline-none focus:border-blue-400">
+                               class="w-full text-[13px] border border-[#E8EDF3] rounded-lg px-3 py-2 focus:outline-none focus:border-[#001429]">
                     </div>
 
                 </div>

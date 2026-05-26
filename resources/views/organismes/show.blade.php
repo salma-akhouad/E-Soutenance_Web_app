@@ -30,7 +30,7 @@
         .card-title {
             font-family: 'Source Serif 4', Georgia, serif;
             font-size: 13px; font-weight: 700; color: #324B6B;
-            padding-left: 10px; border-left: 3px solid #265D97;
+            padding-left: 10px; border-left: 3px solid #001429;
             margin-bottom: 20px; letter-spacing: 0.5px; text-transform: uppercase;
         }
         .info-label { font-size: 10px; font-weight: 700; color: #64748B; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 4px; }
@@ -178,76 +178,34 @@
                 ← Retour à la liste
             </a>
         </div>
-
-        {{-- Modal identique à Salma --}}
-        <div x-data="{
-        open: false,
-        title: '',
-        message: '',
-        action: '',
-        method: 'POST',
-        openModal(title, message, action, method = 'POST') {
-            this.title = title;
-            this.message = message;
-            this.action = action;
-            this.method = method;
-            this.open = true;
-        },
-        confirm() { this.$refs.confirmForm.submit(); }
-    }"
-    x-on:open-modal.window="openModal($event.detail.title, $event.detail.message, $event.detail.action, $event.detail.method)"
-    x-show="open" 
-    class="fixed inset-0 z-50 flex items-center justify-center p-4"
-    x-cloak
-    style="display:none"
->
-    <div 
-        x-show="open"
-        x-transition:enter="transition ease-out duration-300"
-        x-transition:enter-start="opacity-0"
-        x-transition:enter-end="opacity-100"
-        x-transition:leave="transition ease-in duration-200"
-        x-transition:leave-start="opacity-100"
-        x-transition:leave-end="opacity-0"
-        class="absolute inset-0 bg-[#001429]/40 backdrop-blur-md" 
-        @click="open = false"
-    ></div>
-
-    <div
-        x-show="open"
-        x-transition:enter="transition ease-out duration-300"
-        x-transition:enter-start="opacity-0 scale-95 translate-y-4"
-        x-transition:enter-end="opacity-100 scale-100 translate-y-0"
-        x-transition:leave="transition ease-in duration-200"
-        x-transition:leave-start="opacity-100 scale-100"
-        x-transition:leave-end="opacity-0 scale-95"
-        class="relative bg-white rounded-[32px] shadow-2xl p-12 w-full max-w-[460px] z-10 flex flex-col items-center text-center"
-    >
-        <h3 class="text-[22px] font-bold text-[#001429] mb-4" 
-            style="font-family: 'Source Serif 4', Georgia, serif;"
-            x-text="title">
-        </h3>
-
-        <p class="text-[14px] text-gray-500 leading-relaxed mb-10 max-w-[300px]" 
-           x-text="message">
-        </p>
-
-        <div class="flex items-center justify-center gap-4 w-full">
-            <button @click="open = false" 
-                    class="min-w-[130px] px-6 py-3 bg-[#F8FAFB] text-[#001429] text-[14px] font-bold rounded-2xl hover:bg-gray-100 transition-all">
-                Annuler
-            </button>
-            
-            <button @click="confirm()" 
-                    class="min-w-[130px] px-6 py-3 bg-[#001429] text-white text-[14px] font-bold rounded-2xl hover:bg-[#002a4d] transition-all shadow-lg shadow-blue-900/20">
-                Confirmer
-            </button>
+        {{-- Modal confirmation --}}
+        <div x-show="open"
+             class="fixed inset-0 z-50 flex items-center justify-center"
+             style="display:none"
+             x-transition:enter="transition ease-out duration-200"
+             x-transition:enter-start="opacity-0"
+             x-transition:enter-end="opacity-100">
+            <div class="absolute inset-0 bg-[#001429]/20 backdrop-blur-sm"
+                 @click="open = false"></div>
+            <div class="relative bg-white rounded-2xl shadow-xl border border-gray-100 p-7 max-w-sm w-full mx-4 z-10"
+                 x-transition:enter="transition ease-out duration-200"
+                 x-transition:enter-start="opacity-0 scale-95"
+                 x-transition:enter-end="opacity-100 scale-100">
+                <h3 style="font-family:'Source Serif 4',Georgia,serif;font-size:16px;font-weight:600;color:#001429;margin-bottom:8px"
+                    x-text="title"></h3>
+                <p style="font-size:13px;color:#64748B;margin-bottom:24px;line-height:1.6"
+                   x-text="message"></p>
+                <div class="flex gap-3 justify-end">
+                    <button @click="open = false" class="btn-action btn-muted">Annuler</button>
+                    <button @click="confirm()" class="btn-action btn-navy">Confirmer</button>
+                </div>
+                <form x-ref="confirmForm" :action="action" method="POST" style="display:none">
+                    @csrf
+                    @method('DELETE')
+                </form>
+            </div>
         </div>
 
-        <form x-ref="confirmForm" :action="action" method="POST" style="display:none">
-            @csrf
-            <input type="hidden" name="_method" :value="method">
-        </form>
-    </div>
-</div>
-    </div>
+    </div>{{-- fin x-data --}}
+
+</x-app-layout>

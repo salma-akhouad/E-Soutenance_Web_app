@@ -1,32 +1,34 @@
 <?php
 
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DemandeRapporteurController;
+use App\Http\Controllers\DossierController;
 use App\Http\Controllers\OrganismeController;
 use App\Http\Controllers\PersonnelController;
 use App\Http\Controllers\ProfileController;
-use App\Http\Controllers\StructureRechercheController;
-use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\RoleJuryController;
-use App\Http\Controllers\TheseController;
-use App\Http\Controllers\DemandeRapporteurController;
-use App\Http\Controllers\DossierController;
-use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\StatistiqueController;
+use App\Http\Controllers\StructureRechercheController;
+use App\Http\Controllers\TheseController;
+use App\Models\These;
+use App\Services\DSpaceService;
+use Illuminate\Support\Facades\Route;
 
 // Page d'accueil publique
 Route::get('/', function () {
     return view('welcome');
 });
 
-    // Page publique des soutenances — accessible sans connexion
+// Page publique des soutenances — accessible sans connexion
 Route::get('/soutenances', function () {
-    $theses = \App\Models\These::with(['directeur', 'formation'])
+    $theses = These::with(['directeur', 'formation'])
         ->where('eta_ths', 'soutenance_planifiee')
         ->orderBy('date_sou_ths')
         ->get();
+
     return view('soutenances.public', compact('theses'));
 })->name('soutenances.public');
-
 
 // Routes auth générées par Breeze
 require __DIR__.'/auth.php';
@@ -44,7 +46,7 @@ Route::middleware(['auth'])->group(function () {
 
     // Thèses — CRUD + transitions d'états
     Route::resource('theses', TheseController::class)
-         ->parameters(['theses' => 'these']);
+        ->parameters(['theses' => 'these']);
     Route::patch('/theses/{these}/valider',
         [TheseController::class, 'valider'])->name('theses.valider');
     Route::get('/theses/{these}/jury',
@@ -58,48 +60,50 @@ Route::middleware(['auth'])->group(function () {
 
     // Rôles — GEST uniquement
     Route::resource('roles', RoleController::class)
-         ->middleware('check.role:GEST');
+        ->middleware('check.role:GEST');
 
     // Personnels — DOYEN et GEST uniquement
     Route::resource('personnels', PersonnelController::class)
-         ->middleware('check.role:DOYEN,GEST');
+        ->middleware('check.role:DOYEN,GEST');
 
     // Organismes — DOYEN et GEST uniquement
     Route::resource('organismes', OrganismeController::class)
-         ->middleware('check.role:DOYEN,GEST');
+        ->middleware('check.role:DOYEN,GEST');
 
     // MODULE FATIMA — Structures + Demandes + Dashboard
-    Route::resource('structures', StructureRechercheController::class);
-    Route::resource('demandes', DemandeRapporteurController::class);
+    Route::resource('structures', StructureRechercheController::class)
+        ->middleware('check.role:DOYEN,GEST');
+
+    Route::resource('demandes', DemandeRapporteurController::class)
+        ->middleware('check.role:DOYEN,GEST,RAPP');
 
     // Rôles jury — DOYEN et GEST uniquement
     Route::resource('roles-jury', RoleJuryController::class)
-         ->middleware('check.role:DOYEN,GEST');
+        ->middleware('check.role:DOYEN,GEST');
 
     // MODULE NOUR — DossierController
     Route::post('/theses/{these}/upload', [DossierController::class, 'upload'])
-         ->name('dossier.upload');
+        ->name('dossier.upload');
     Route::patch('/documents/{document}/valider', [DossierController::class, 'validerDocument'])
-         ->name('dossier.valider');
+        ->name('dossier.valider');
     Route::get('/documents/{document}/download', [DossierController::class, 'download'])
-         ->name('dossier.download');
+        ->name('dossier.download');
 
-     // TEST DSPACE — à supprimer après
-Route::get('/test-dspace', function() {
-    $dspace = new \App\Services\DSpaceService();
-    $result = $dspace->deposerThese([
-        'titre'     => 'Test Thèse E-Soutenance FSTM',
-        'auteur'    => 'Doctorant Test',
-        'directeur' => 'Pr. Test',
-        'date'      => now()->format('Y-m-d'),
-        'resume'    => 'Thèse de test depuis E-Soutenance',
-    ]);
-    dd($result);
-})->middleware('auth');
+    // TEST DSPACE — à supprimer après
+    Route::get('/test-dspace', function () {
+        $dspace = new DSpaceService;
+        $result = $dspace->deposerThese([
+            'titre' => 'Test Thèse E-Soutenance FSTM',
+            'auteur' => 'Doctorant Test',
+            'directeur' => 'Pr. Test',
+            'date' => now()->format('Y-m-d'),
+            'resume' => 'Thèse de test depuis E-Soutenance',
+        ]);
+        dd($result);
+    })->middleware('auth');
 
     // Statistiques — GEST uniquement
-Route::get('/statistiques', [StatistiqueController::class, 'index'])
-     ->name('statistiques.index')
-     ->middleware('check.role:GEST');
+    Route::get('/statistiques', [StatistiqueController::class, 'index'])
+        ->name('statistiques.index')
+        ->middleware('check.role:GEST');
 });
-
