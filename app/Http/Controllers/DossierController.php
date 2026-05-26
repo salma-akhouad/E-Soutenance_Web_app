@@ -97,7 +97,20 @@ class DossierController extends Controller
     // Télécharger un document uploadé (GEST uniquement)
     public function download(Document $document)
     {
-        if (! auth()->user()->isChargeGestion()) {
+        $user = auth()->user();
+
+        // GEST can download everything
+        if ($user->isChargeGestion()) {
+            // ok
+        }
+        // Doctorant can only download their own thesis documents
+        elseif ($user->isDoctorant()) {
+            if ($document->these->cd_apoges !== $user->cd_apoge) {
+                abort(403);
+            }
+        }
+        // Others — no access
+        else {
             abort(403);
         }
 

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AnnexeController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DemandeRapporteurController;
 use App\Http\Controllers\DossierController;
@@ -106,4 +107,13 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/statistiques', [StatistiqueController::class, 'index'])
         ->name('statistiques.index')
         ->middleware('check.role:GEST');
+
+    // Téléchargement des modèles d'annexes
+    Route::get('/annexes/annexe1', [AnnexeController::class, 'annexe1'])->name('annexe.1');
+    Route::get('/annexes/annexe2', [AnnexeController::class, 'annexe2'])->name('annexe.2');
+    Route::get('/annexes/annexe3', [AnnexeController::class, 'annexe3'])->name('annexe.3');
+    Route::get('/annexes/annexe4', [AnnexeController::class, 'annexe4'])->name('annexe.4');
+    Route::get('/annexes/annexe5', [AnnexeController::class, 'annexe5'])->name('annexe.5');
+    Route::get('/annexes/annexe6', [AnnexeController::class, 'annexe6'])->name('annexe.6');
+
 });
