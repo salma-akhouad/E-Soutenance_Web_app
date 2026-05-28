@@ -20,7 +20,7 @@
                 && !in_array($t->eta_ths, ['soutenu','cloture']);
         });
 
-        $actionRequise = $theses->whereIn('eta_ths', ['rapports_recus']);
+       $actionRequise = $theses->whereIn('eta_ths', ['rapports_recus', 'valide']);
 
         $plusAncien = $theses->filter(fn($t) => isset($t->created_at))
             ->sortBy('created_at')->first();
@@ -109,10 +109,15 @@
                             {{ $these->formation->intitule_form ?? '—' }}
                         </p>
                     </div>
-                    @if($these->eta_ths === 'rapports_recus')
+                   @if($these->eta_ths === 'rapports_recus')
                         <a href="{{ route('theses.jury', $these->cd_ths) }}"
                            class="text-[11px] font-semibold text-white bg-[#001429] px-3 py-1.5 rounded-lg hover:bg-[#002244] transition-colors whitespace-nowrap flex-shrink-0">
                             Proposer jury →
+                        </a>
+                    @elseif($these->eta_ths === 'valide')
+                        <a href="{{ route('theses.proposer-rapporteurs', $these->cd_ths) }}"
+                           class="text-[11px] font-semibold text-white bg-[#001429] px-3 py-1.5 rounded-lg hover:bg-[#002244] transition-colors whitespace-nowrap flex-shrink-0">
+                            Proposer rapp. →
                         </a>
                     @else
                         <a href="{{ route('theses.show', $these->cd_ths) }}"

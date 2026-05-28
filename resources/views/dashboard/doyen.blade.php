@@ -112,7 +112,7 @@
     {{-- Thèses en attente --}}
     <div class="bg-white border border-gray-100 rounded-xl overflow-hidden">
         <div class="px-5 py-4 border-b border-gray-50">
-            <p class="text-[13px] font-semibold text-gray-800">Thèses en attente de désignation</p>
+            <p class="text-[13px] font-semibold text-gray-800">Thèses avec propositions du directeur — en attente de désignation</p>
         </div>
         <table class="w-full text-[13px]">
             <thead>

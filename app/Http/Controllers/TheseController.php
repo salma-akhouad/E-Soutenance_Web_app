@@ -11,6 +11,7 @@ use App\Models\TheseJuryPersonnel;
 use App\Services\DSpaceService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use App\Models\PropositionRapporteur;
 
 class TheseController extends Controller
 {
@@ -404,7 +405,81 @@ class TheseController extends Controller
 
         return redirect()->route('theses.show', $these->cd_ths)
             ->with('success', 'Jury constitué et soutenance planifiée.');
+    } 
+     public function proposerRapporteurs(These $these)
+{
+    $user = auth()->user();
+
+    if (! $user->isDirecteur()) {
+        abort(403);
     }
+    if ($these->personnel_dir !== $user->cd_per) {
+        abort(403);
+    }
+    if ($these->eta_ths !== These::ETAT_VALIDE) {
+        abort(403);
+    }
+
+    $personnels = Personnel::orderBy('lib_nom_per')->get();
+    $propositions = $these->propositionsRapporteurs()->with('personnel')->get();
+
+    return view('these.proposer-rapporteurs', compact('these', 'personnels', 'propositions'));
+}
+
+public function soumettrePropositions(Request $request, These $these)
+{
+    $user = auth()->user();
+
+    if (! $user->isDirecteur()) {
+        abort(403);
+    }
+    if ($these->personnel_dir !== $user->cd_per) {
+        abort(403);
+    }
+    if ($these->eta_ths !== These::ETAT_VALIDE) {
+        abort(403);
+    }
+
+    $request->validate([
+    'rapporteurs'   => ['required', 'array', 'min:5', 'max:5'],
+    'rapporteurs.*' => ['required', 'exists:personnels,cd_per', 'distinct'],
+]);
+
+    // Récupérer les personnels sélectionnés
+    $personnelsChoisis = Personnel::whereIn('cd_per', $request->rapporteurs)->get();
+
+    // Compter internes et externes
+    // tem_type_per : 1 = interne, 0 = externe
+    $nbExternes = $personnelsChoisis->where('tem_type_per', 0)->count();
+    $nbInternes = $personnelsChoisis->where('tem_type_per', 1)->count();
+
+    // Règle : au moins 2 externes
+    if ($nbExternes < 2) {
+        return back()
+            ->withInput()
+            ->with('error', 'Vous devez proposer au moins 2 rapporteurs externes à la FSTM parmi vos ' . count($request->rapporteurs) . ' propositions.');
+    }
+
+    // Règle : au moins 1 interne
+    if ($nbInternes < 1) {
+        return back()
+            ->withInput()
+            ->with('error', 'Vous devez proposer au moins 1 rapporteur interne à la FSTM.');
+    }
+
+    // Supprimer les anciennes propositions et enregistrer les nouvelles
+    $these->propositionsRapporteurs()->delete();
+
+    foreach ($request->rapporteurs as $cd_per) {
+        PropositionRapporteur::create([
+            'cd_ths' => $these->cd_ths,
+            'cd_per' => $cd_per,
+        ]);
+    }
+
+    return redirect()->route('theses.show', $these->cd_ths)
+        ->with('success', 'Vos ' . count($request->rapporteurs) . ' propositions ont été soumises avec succès. Le doyen va sélectionner 3 rapporteurs parmi vos propositions.');
+}
 
     /**
      * GEST enregistre la décision après la soutenance.

@@ -72,4 +72,9 @@ class These extends Model
     public function demandesRapporteur() {
         return $this->hasMany(DemandeRapporteur::class, 'cd_ths', 'cd_ths');
     }
+
+    public function propositionsRapporteurs()
+{
+    return $this->hasMany(PropositionRapporteur::class, 'cd_ths', 'cd_ths');
+}
 }

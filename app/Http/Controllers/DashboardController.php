@@ -95,11 +95,10 @@ class DashboardController extends Controller
     // ── DOYEN ─────────────────────────────────────────────────
    private function dashboardDoyen()
 {
-    $theses = collect([
-        (object)['cd_ths' => 'THS0000001', 'sjt_ths' => 'Intelligence artificielle appliquée à la médecine', 'eta_ths' => 'valide', 'directeur' => (object)['lib_nom_per' => 'Benali Omar'], 'formation' => (object)['intitule_form' => 'Doctorat en Informatique']],
-        (object)['cd_ths' => 'THS0000003', 'sjt_ths' => 'Analyse des réseaux complexes distribués', 'eta_ths' => 'valide', 'directeur' => (object)['lib_nom_per' => 'Kettani Sara'], 'formation' => (object)['intitule_form' => 'Doctorat en Mathématiques']],
-        (object)['cd_ths' => 'THS0000006', 'sjt_ths' => 'Optimisation des systèmes embarqués', 'eta_ths' => 'valide', 'directeur' => (object)['lib_nom_per' => 'Akhouad Salma'], 'formation' => (object)['intitule_form' => 'Doctorat en Physique']],
-    ]);
+    $theses = These::where('eta_ths', These::ETAT_VALIDE)
+    ->whereHas('propositionsRapporteurs')
+    ->with(['directeur', 'formation'])
+    ->get();
 
     $stats = [
         'total'   => 24,
@@ -127,8 +126,8 @@ class DashboardController extends Controller
    private function dashboardRapp($user)
 {
     $demandes = collect([
-        (object)['cd_ths' => 'THS0000001', 'statut' => 'envoye', 'these' => (object)['sjt_ths' => 'Intelligence artificielle appliquée à la médecine'], 'id' => 1, 'date_limite' => null],
-        (object)['cd_ths' => 'THS0000003', 'statut' => 'favorable', 'these' => (object)['sjt_ths' => 'Analyse des réseaux complexes distribués'], 'id' => 2, 'date_limite' => null],
+        (object)['cd_ths' => 'THS0000001', 'statut' => 'envoye', 'these' => (object)['sjt_ths' => 'Intelligence artificielle appliquée à la médecine'], 'id_dem_rap' => 1, 'date_limite' => null],
+(object)['cd_ths' => 'THS0000003', 'statut' => 'favorable', 'these' => (object)['sjt_ths' => 'Analyse des réseaux complexes distribués'], 'id_dem_rap' => 2, 'date_limite' => null],
     ]);
 
     $historique = [

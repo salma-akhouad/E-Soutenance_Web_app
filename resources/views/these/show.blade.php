@@ -382,6 +382,13 @@
             </a>
         @endif
 
+        @if(auth()->user()->isDirecteur() && $these->eta_ths === App\Models\These::ETAT_VALIDE && $these->personnel_dir === auth()->user()->cd_per)
+    <a href="{{ route('theses.proposer-rapporteurs', $these->cd_ths) }}"
+       class="bg-[#001429] hover:bg-[#002244] text-white text-[12px] font-semibold px-4 py-2 rounded-lg transition-colors">
+        Proposer des rapporteurs →
+    </a>
+        @endif
+        
         {{-- Clôturer --}}
         @if (auth()->user()->isChargeGestion() && $these->eta_ths === 'soutenu')
             <button class="btn-action btn-muted"
