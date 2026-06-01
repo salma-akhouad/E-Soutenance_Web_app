@@ -46,7 +46,73 @@
             {{ session('info') }}
         </div>
     @endif
+     @if(auth()->user()->isChargeGestion())
+<form method="GET" action="{{ route('theses.index') }}" class="bg-white border border-gray-100 rounded-xl p-4 mb-4">
+    <div class="grid grid-cols-6 gap-3">
 
+        {{-- Recherche --}}
+        <div class="col-span-2">
+            <input type="text" name="search" value="{{ request('search') }}"
+                   placeholder="Rechercher par sujet, code, Apogée..."
+                   class="w-full text-[12px] border border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:border-[#001429]">
+        </div>
+
+        {{-- État --}}
+        <select name="eta_ths" class="text-[12px] border border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:border-[#001429]">
+            <option value="">Tous les états</option>
+            <option value="depose" {{ request('eta_ths') == 'depose' ? 'selected' : '' }}>Déposé</option>
+            <option value="valide" {{ request('eta_ths') == 'valide' ? 'selected' : '' }}>Validé</option>
+            <option value="rapporteurs_designes" {{ request('eta_ths') == 'rapporteurs_designes' ? 'selected' : '' }}>Rapp. désignés</option>
+            <option value="rapports_recus" {{ request('eta_ths') == 'rapports_recus' ? 'selected' : '' }}>Rapports reçus</option>
+            <option value="soutenance_planifiee" {{ request('eta_ths') == 'soutenance_planifiee' ? 'selected' : '' }}>Soutenance planifiée</option>
+            <option value="soutenu" {{ request('eta_ths') == 'soutenu' ? 'selected' : '' }}>Soutenu</option>
+            <option value="cloture" {{ request('eta_ths') == 'cloture' ? 'selected' : '' }}>Clôturé</option>
+        </select>
+
+        {{-- Formation --}}
+        <select name="cd_form" class="text-[12px] border border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:border-[#001429]">
+            <option value="">Toutes les formations</option>
+            @foreach($formations as $formation)
+                <option value="{{ $formation->cd_form }}" {{ request('cd_form') == $formation->cd_form ? 'selected' : '' }}>
+                    {{ $formation->intitule_form }}
+                </option>
+            @endforeach
+        </select>
+
+        {{-- Directeur --}}
+        <select name="personnel_dir" class="text-[12px] border border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:border-[#001429]">
+            <option value="">Tous les directeurs</option>
+            @foreach($directeurs as $dir)
+                <option value="{{ $dir->cd_per }}" {{ request('personnel_dir') == $dir->cd_per ? 'selected' : '' }}>
+                    {{ $dir->lib_nom_per }} {{ $dir->lib_pren_per }}
+                </option>
+            @endforeach
+        </select>
+        {{-- Année --}}
+<input type="number" name="annee" value="{{ request('annee') }}"
+       placeholder="Année ex: 2023"
+       min="2000" max="{{ date('Y') }}"
+       class="text-[12px] border border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:border-[#001429]">
+
+    </div>
+
+    <div class="flex gap-2 mt-3">
+        <button type="submit"
+                class="text-[12px] font-semibold text-white bg-[#001429] px-4 py-2 rounded-lg hover:bg-[#002244] transition-colors">
+            Filtrer
+        </button>
+       @if(request()->hasAny(['search', 'eta_ths', 'cd_form', 'cd_sr', 'personnel_dir', 'annee']))
+            <a href="{{ route('theses.index') }}"
+               class="text-[12px] text-gray-500 border border-gray-200 px-4 py-2 rounded-lg hover:border-[#001429] transition-colors">
+                Réinitialiser
+            </a>
+        @endif
+        <span class="text-[11px] text-gray-400 self-center ml-2">
+            {{ $theses->total() }} résultat(s)
+        </span>
+    </div>
+</form>
+@endif
     <div class="bg-white border border-[#E8EDF3] rounded-xl overflow-hidden">
         <div style="overflow-x:auto">
             <table id="theses-table" style="width:100%;table-layout:fixed;border-collapse:collapse">

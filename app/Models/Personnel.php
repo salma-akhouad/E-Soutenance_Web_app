@@ -71,4 +71,13 @@ class Personnel extends Model
     {
         return $this->hasMany(TheseJuryPersonnel::class, 'cd_per', 'cd_per');
     }
+    public function thesesDirigees()
+{
+    return $this->hasMany(These::class, 'personnel_dir', 'cd_per');
+}
+
+public function demandesRapporteur()
+{
+    return $this->hasMany(\App\Models\DemandeRapporteur::class, 'cd_per_rapporteur', 'cd_per');
+}
 }

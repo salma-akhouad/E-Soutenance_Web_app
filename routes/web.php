@@ -120,6 +120,9 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/theses/{these}/proposer-rapporteurs', [TheseController::class, 'proposerRapporteurs'])
     ->name('theses.proposer-rapporteurs');
     Route::post('/theses/{these}/soumettre-propositions', [TheseController::class, 'soumettrePropositions'])
-    ->name('theses.soumettre-propositions');
+    ->name('theses.soumettre-propositions'); 
+
+    Route::get('/theses/{these}/annexe1', [AnnexeController::class, 'genererAnnexe1'])->name('these.annexe1');
+    Route::get('/theses/{these}/annexe3', [AnnexeController::class, 'genererAnnexe3'])->name('these.annexe3');
 
 });

@@ -26,4 +26,5 @@ class Formation extends Model
     {
         return $this->hasMany(StructureRecherche::class, 'cd_form', 'cd_form');
     }
+    
 }

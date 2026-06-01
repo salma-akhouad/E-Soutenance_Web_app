@@ -16,6 +16,8 @@ class DemandeRapporteur extends Model
         'cd_ths',
         'cd_per_rapporteur',
         'statut',
+        'commentaire',
+        'fichier_rapport',
     ];
 
     protected $casts = [

@@ -401,7 +401,19 @@
                 Clôturer
             </button>
         @endif
-
+        {{-- Annexes pré-remplies --}}
+@if(auth()->user()->isChargeGestion() || auth()->user()->isDirecteur())
+    @if(in_array($these->eta_ths, ['valide', 'rapporteurs_designes', 'rapports_recus', 'soutenance_planifiee', 'soutenu', 'cloture']))
+        <a href="{{ route('these.annexe1', $these->cd_ths) }}" class="btn-action btn-muted">
+            ↓ Annexe 1
+        </a>
+    @endif
+    @if(in_array($these->eta_ths, ['soutenance_planifiee', 'soutenu', 'cloture']))
+        <a href="{{ route('these.annexe3', $these->cd_ths) }}" class="btn-action btn-muted">
+            ↓ Annexe 3
+        </a>
+    @endif
+@endif
         {{-- Supprimer --}}
         @if (auth()->user()->isChargeGestion() && $these->eta_ths === 'depose')
             <button class="btn-action btn-red"
@@ -592,7 +604,102 @@
             @endif
         </div>
 
+    </div> 
+    {{-- ══════════════════════════════════════════════════════════ --}}
+{{-- SECTION DOCUMENTS — visible GEST uniquement               --}}
+{{-- ══════════════════════════════════════════════════════════ --}}
+@if(auth()->user()->isChargeGestion() && $these->documents->count() > 0)
+<div class="info-card mt-5 anim-5">
+    <div class="card-title">Documents déposés par le doctorant</div>
+
+    @foreach($these->documents as $document)
+    <div class="flex items-start justify-between gap-4 py-3 border-b border-gray-50 last:border-0">
+        <div class="flex items-center gap-3">
+            <div class="w-8 h-8 rounded-lg bg-gray-100 flex items-center justify-center flex-shrink-0">
+                <span class="text-[10px] font-bold text-gray-500">PDF</span>
+            </div>
+            <div>
+                @php
+    $annexeLabels = [
+        'annexe1' =>  'Demande d\'autorisation de soutenance',
+        'annexe2' =>  'Proposition de rapporteurs',
+        'annexe3' =>  'Composition du jury',
+        'annexe4' => 'Procès-verbal de soutenance',
+        'annexe5' => 'Avis du jury',
+        'annexe6' => ' Attestation de corrections',
+    ];
+@endphp
+<p class="text-[13px] font-medium text-gray-800">
+    {{ $annexeLabels[$document->type_doc] ?? strtoupper($document->type_doc) }}
+</p>
+                <p class="text-[11px] text-gray-400">
+                    Déposé le {{ $document->date_doc?->format('d/m/Y à H:i') ?? '—' }}
+                </p>
+                @if($document->commentaire_doc)
+                    <p class="text-[11px] text-red-600 mt-1">
+                        Motif : {{ $document->commentaire_doc }}
+                    </p>
+                @endif
+            </div>
+        </div>
+
+        <div class="flex items-center gap-2 flex-shrink-0">
+            {{-- Badge statut --}}
+            @php
+                $statutMap = [
+                    'soumis'  => ['bg' => '#EFF6FF', 'text' => '#1E40AF', 'label' => 'En attente'],
+                    'valide'  => ['bg' => '#F0FDF4', 'text' => '#15803D', 'label' => 'Validé ✓'],
+                    'rejete'  => ['bg' => '#FFF5F5', 'text' => '#B91C1C', 'label' => 'Rejeté'],
+                ];
+                $s = $statutMap[$document->statut_doc] ?? ['bg' => '#F1F5F9', 'text' => '#64748B', 'label' => $document->statut_doc];
+            @endphp
+            <span style="font-size:11px;font-weight:600;background:{{ $s['bg'] }};color:{{ $s['text'] }};padding:3px 8px;border-radius:20px">
+                {{ $s['label'] }}
+            </span>
+
+            {{-- Télécharger --}}
+            <a href="{{ route('dossier.download', $document->cd_doc) }}"
+               class="btn-action btn-muted" style="padding:4px 10px;font-size:11px">
+                ↓
+            </a>
+
+            {{-- Valider / Rejeter --}}
+            @if($document->statut_doc === 'soumis' && !in_array($these->eta_ths, ['soutenu', 'cloture']))
+                <form action="{{ route('dossier.valider', $document->cd_doc) }}" method="POST" class="flex gap-2">
+                    @csrf
+                    @method('PATCH')
+                    <input type="hidden" name="statut_doc" value="valide">
+                    <button type="submit" class="btn-action btn-green" style="padding:4px 10px;font-size:11px">
+                        Valider
+                    </button>
+                </form>
+
+                <form action="{{ route('dossier.valider', $document->cd_doc) }}" method="POST"
+                      x-data="{ showComment: false, comment: '' }"
+                      class="flex gap-2 items-center">
+                    @csrf
+                    @method('PATCH')
+                    <input type="hidden" name="statut_doc" value="rejete">
+                    <div x-show="showComment" class="flex gap-2 items-center">
+                        <input type="text" name="commentaire_doc" x-model="comment"
+                               placeholder="Motif du rejet..."
+                               class="text-[11px] border border-gray-200 rounded-lg px-2 py-1 focus:outline-none focus:border-red-300"
+                               style="width:160px">
+                        <button type="submit" class="btn-action btn-red" style="padding:4px 10px;font-size:11px">
+                            Confirmer
+                        </button>
+                    </div>
+                    <button type="button" x-show="!showComment" @click="showComment = true"
+                            class="btn-action btn-red" style="padding:4px 10px;font-size:11px">
+                        Rejeter
+                    </button>
+                </form>
+            @endif
+        </div>
     </div>
+    @endforeach
+</div>
+@endif
 
     {{-- Formulaire décision --}}
     @if (auth()->user()->isChargeGestion() && $these->eta_ths === 'soutenance_planifiee')

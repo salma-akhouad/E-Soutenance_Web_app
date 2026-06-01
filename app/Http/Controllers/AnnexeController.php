@@ -2,8 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\These;
+use Barryvdh\DomPDF\Facade\Pdf;
+
 class AnnexeController extends Controller
 {
+    // Téléchargement des annexes vierges
     public function annexe1() {
         return response()->download(public_path('annexes/annexe1.pdf'), 'Annexe1-Autorisation-Soutenance.pdf');
     }
@@ -22,4 +26,27 @@ class AnnexeController extends Controller
     public function annexe6() {
         return response()->download(public_path('annexes/annexe6.pdf'), 'Annexe6-Attestation-Corrections.pdf');
     }
+
+    // Génération des annexes pré-remplies
+    public function genererAnnexe1(These $these)
+    {
+        $these->load(['directeur', 'formation', 'structureRecherche']);
+        $doctorant = \App\Models\User::where('cd_apoge', $these->cd_apoges)->first();
+
+        $pdf = Pdf::loadView('annexes.annexe1', compact('these', 'doctorant'));
+        $pdf->setPaper('A4', 'portrait');
+
+        return $pdf->download("Annexe1-{$these->cd_ths}.pdf");
+    }
+
+    public function genererAnnexe3(These $these)
+{
+    $these->load(['directeur', 'formation', 'structureRecherche', 'jurys.personnel', 'jurys.roleJury']);
+    $doctorant = \App\Models\User::where('cd_apoge', $these->cd_apoges)->first();
+
+    $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('annexes.annexe3', compact('these', 'doctorant'));
+    $pdf->setPaper('A4', 'portrait');
+
+    return $pdf->download("Annexe3-{$these->cd_ths}.pdf");
+}
 }

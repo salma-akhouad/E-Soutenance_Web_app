@@ -103,18 +103,26 @@
             <div id="searchResults">
                 @foreach ($directeurs as $dir)
                     <div class="search-item flex items-center gap-3 py-2 border-b border-gray-50 last:border-0"
-                        data-name="{{ strtolower($dir['label']) }}">
-                        <div class="w-7 h-7 rounded-lg bg-[#001429] flex items-center justify-center flex-shrink-0">
-                            <span class="text-[9px] font-bold text-white">
-                                {{ strtoupper(substr($dir['label'], 0, 2)) }}
-                            </span>
-                        </div>
-                        <div class="flex-1">
-                            <p class="text-[12px] font-medium text-gray-800">{{ $dir['label'] }}</p>
-                            <p class="text-[10px] text-gray-400">{{ $dir['nb'] }} thèse(s) encadrée(s)</p>
-                        </div>
-                        <span class="text-[11px] font-semibold text-[#001429]">{{ $dir['nb'] }}</span>
-                    </div>
+    data-name="{{ strtolower($dir['label']) }}">
+    <div class="w-7 h-7 rounded-lg bg-[#001429] flex items-center justify-center flex-shrink-0">
+        <span class="text-[9px] font-bold text-white">
+            {{ strtoupper(substr($dir['label'], 0, 2)) }}
+        </span>
+    </div>
+    <div class="flex-1">
+        <p class="text-[12px] font-medium text-gray-800">{{ $dir['label'] }}</p>
+        <p class="text-[10px] text-gray-400">{{ $dir['nb'] }} thèse(s) encadrée(s)</p>
+    </div>
+    <div class="flex items-center gap-2">
+        <span class="text-[11px] font-semibold text-[#001429]">{{ $dir['nb'] }}</span>
+        @if(isset($dir['cd_per']))
+        <a href="{{ route('theses.index', ['personnel_dir' => $dir['cd_per']]) }}"
+           class="text-[10px] text-gray-400 border border-gray-200 px-2 py-0.5 rounded hover:border-[#001429] hover:text-[#001429] transition-colors">
+            Voir →
+        </a>
+        @endif
+    </div>
+</div>
                 @endforeach
             </div>
         </div>

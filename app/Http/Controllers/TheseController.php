@@ -39,10 +39,27 @@ class TheseController extends Controller
         $query = These::with(['directeur', 'formation']);
 
         if ($user->isChargeGestion()) {
-            // GEST voit TOUT — il gère l'ensemble des dossiers
-            // aucun filtre ajouté
-
-        } elseif ($user->isDirecteur()) {
+    // Filtres GEST
+    if (request('eta_ths')) {
+        $query->where('eta_ths', request('eta_ths'));
+    }
+    if (request('cd_form')) {
+        $query->where('cd_form', request('cd_form'));
+    }
+    if (request('cd_sr')) {
+        $query->where('cd_sr', request('cd_sr'));
+    }
+    if (request('personnel_dir')) {
+        $query->where('personnel_dir', request('personnel_dir'));
+    }
+    if (request('search')) {
+        $query->where(function($q) {
+            $q->where('sjt_ths', 'like', '%'.request('search').'%')
+              ->orWhere('cd_ths', 'like', '%'.request('search').'%')
+              ->orWhere('cd_apoges', 'like', '%'.request('search').'%');
+        });
+    }
+} elseif ($user->isDirecteur()) {
             if ($user->cd_per) {
                 $query->where(function ($q) use ($user) {
                     $q->where('personnel_dir', $user->cd_per)
@@ -73,7 +90,12 @@ class TheseController extends Controller
 
         $theses = $query->paginate(15);
 
-        return view('these.index', compact('theses'));
+// Données pour les filtres — GEST uniquement
+$formations = $user->isChargeGestion() ? Formation::orderBy('intitule_form')->get() : collect();
+$structures = $user->isChargeGestion() ? StructureRecherche::orderBy('libelle_sr')->get() : collect();
+$directeurs = $user->isChargeGestion() ? Personnel::whereIn('cd_per', These::pluck('personnel_dir')->unique())->orderBy('lib_nom_per')->get() : collect();
+
+return view('these.index', compact('theses', 'formations', 'structures', 'directeurs'));
     }
 
     /**
@@ -378,10 +400,11 @@ class TheseController extends Controller
             return back()->with('error', 'Aucun rapport favorable trouvé pour cette thèse.');
         }
 
-        if (Carbon::parse($request->date_sou_ths)->isBefore($dateMin)) {
-            return back()->with('error',
-                'La date de soutenance doit être au minimum 20 jours après le dernier rapport favorable.');
-        }
+       if (Carbon::parse($request->date_sou_ths)->isBefore($dateMin)) {
+    return back()
+        ->withErrors(['date_sou_ths' => 'La date de soutenance doit être au minimum 20 jours après le dernier rapport favorable.'])
+        ->withInput();
+}
 
         // Supprimer l'ancien jury si existant et enregistrer le nouveau
         $these->jurys()->delete();

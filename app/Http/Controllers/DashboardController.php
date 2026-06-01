@@ -64,18 +64,9 @@ class DashboardController extends Controller
     // ── DOCT ──────────────────────────────────────────────────
    private function dashboardDoct($user)
 {
-    $these = (object)[
-        'cd_ths'              => 'THS0000002',
-        'sjt_ths'             => 'Intelligence artificielle appliquée à la médecine',
-        'eta_ths'             => 'valide',
-        'date_sou_ths'        => null,
-        'lib_cmt_leu_sou_ths' => null,
-        'directeur'           => (object)['lib_nom_per' => 'Benali Omar'],
-        'formation'           => (object)['intitule_form' => 'Doctorat en Informatique'],
-        'structureRecherche'  => (object)['libelle_sr' => 'LIAD'],
-        'coDirecteur'         => null,
-        'documents'           => collect([]),
-    ];
+    $these = These::where('cd_apoges', $user->cd_apoge)
+        ->with(['directeur', 'documents', 'formation', 'structureRecherche', 'coDirecteur'])
+        ->first();
 
     return view('dashboard.doct', compact('these'));
 }
@@ -83,11 +74,13 @@ class DashboardController extends Controller
     // ── DIR ───────────────────────────────────────────────────
    private function dashboardDir($user)
 {
-    $theses = collect([
-        (object)['cd_ths' => 'THS0000002', 'sjt_ths' => 'Intelligence artificielle appliquée à la médecine', 'eta_ths' => 'valide', 'formation' => (object)['intitule_form' => 'Doctorat en Informatique']],
-        (object)['cd_ths' => 'THS0000004', 'sjt_ths' => 'Optimisation des systèmes embarqués temps réel', 'eta_ths' => 'rapports_recus', 'formation' => (object)['intitule_form' => 'Doctorat en Mathématiques']],
-        (object)['cd_ths' => 'THS0000007', 'sjt_ths' => 'Analyse des réseaux complexes distribués', 'eta_ths' => 'soutenu', 'formation' => (object)['intitule_form' => 'Doctorat en Physique']],
-    ]);
+    $theses = These::where(function($q) use ($user) {
+            $q->where('personnel_dir', $user->cd_per)
+              ->orWhere('personnel_co_dir', $user->cd_per);
+        })
+        ->with(['formation'])
+        ->orderBy('updated_at', 'desc')
+        ->get();
 
     return view('dashboard.dir', compact('theses'));
 }
@@ -125,20 +118,16 @@ class DashboardController extends Controller
     // ── RAPP ──────────────────────────────────────────────────
    private function dashboardRapp($user)
 {
-    $demandes = collect([
-        (object)['cd_ths' => 'THS0000001', 'statut' => 'envoye', 'these' => (object)['sjt_ths' => 'Intelligence artificielle appliquée à la médecine'], 'id_dem_rap' => 1, 'date_limite' => null],
-(object)['cd_ths' => 'THS0000003', 'statut' => 'favorable', 'these' => (object)['sjt_ths' => 'Analyse des réseaux complexes distribués'], 'id_dem_rap' => 2, 'date_limite' => null],
-    ]);
+    $demandes = DemandeRapporteur::where('cd_per_rapporteur', $user->cd_per)
+        ->with(['these'])
+        ->orderBy('updated_at', 'desc')
+        ->get();
 
     $historique = [
-        'total'        => 8,
-        'favorables'   => 6,
-        'defavorables' => 2,
-        'specialites'  => [
-            ['label' => 'Informatique',  'nb' => 4],
-            ['label' => 'Mathématiques', 'nb' => 2],
-            ['label' => 'Physique',      'nb' => 2],
-        ],
+        'total'        => $demandes->count(),
+        'favorables'   => $demandes->where('statut', 'favorable')->count(),
+        'defavorables' => $demandes->where('statut', 'defavorable')->count(),
+        'specialites'  => [],
     ];
 
     return view('dashboard.rapp', compact('demandes', 'historique'));

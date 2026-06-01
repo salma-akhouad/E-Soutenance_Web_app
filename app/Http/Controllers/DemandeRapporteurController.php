@@ -52,7 +52,7 @@ public function store(Request $request)
         'cd_ths'           => ['required', 'exists:theses,cd_ths'],
         'rapporteurs'      => ['required', 'array', 'min:3', 'max:3'],
         'rapporteurs.*'    => ['required', 'exists:personnels,cd_per', 'distinct'],
-        'date_lim_dmrap'   => ['required', 'date', 'after:today'],
+        'date_lim_dmrap' => ['required', 'date', 'after:' . now()->addDays(30)->format('Y-m-d')],
     ]);
 
     $these = These::findOrFail($request->cd_ths);
@@ -104,26 +104,48 @@ public function store(Request $request)
 }
 
     public function edit($id)
-    {
-        $demande = DemandeRapporteur::findOrFail($id);
-        $theses = These::all();
-        $personnels = Personnel::all();
-
-        return view('demandes.edit', compact('demande', 'theses', 'personnels'));
+{
+    $demande = DemandeRapporteur::with(['these.directeur'])->findOrFail($id);
+    
+    // RAPP voit une vue dédiée simplifiée
+    if (auth()->user()->isRapporteur()) {
+        return view('demandes.soumettre', compact('demande'));
     }
 
-    public function update(Request $request, $id)
-    {
-        $demande = DemandeRapporteur::findOrFail($id);
-        $request->validate([
-            'date_lim_dmrap' => 'nullable|date',
-            'cd_per_rapporteur' => 'nullable|exists:personnels,cd_per',
-            'statut' => 'required|in:envoye,recu,favorable,defavorable',
-        ]);
-        $demande->update($request->only(['date_lim_dmrap', 'cd_per_rapporteur', 'statut']));
+    $theses = These::all();
+    $personnels = Personnel::all();
 
-        // ═══ TRANSITION CRITIQUE ═══
-        // Si 3 rapports favorables → passer la thèse à RAPPORTS_RECUS
+    return view('demandes.edit', compact('demande', 'theses', 'personnels'));
+}
+
+    public function update(Request $request, $id)
+{
+    $demande = DemandeRapporteur::findOrFail($id);
+
+    // Vue RAPP — soumission simplifiée
+    if (auth()->user()->isRapporteur()) {
+        $request->validate([
+            'statut'          => ['required', 'in:favorable,defavorable'],
+            'commentaire'     => ['nullable', 'string', 'max:2000'],
+            'fichier_rapport' => ['nullable', 'file', 'mimes:pdf,doc,docx', 'max:10240'],
+        ]);
+
+        $data = [
+            'statut'      => $request->statut,
+            'commentaire' => $request->commentaire,
+        ];
+
+        // Upload du rapport si fourni
+        if ($request->hasFile('fichier_rapport')) {
+            $path = $request->file('fichier_rapport')->store(
+                'rapports/' . $demande->cd_ths, 'private'
+            );
+            $data['fichier_rapport'] = $path;
+        }
+
+        $demande->update($data);
+
+        // Vérifier si 3 rapports favorables → transition automatique
         $these = $demande->these;
         if ($these) {
             $nbFavorables = $these->demandesRapporteur()
@@ -136,8 +158,33 @@ public function store(Request $request)
         }
 
         return redirect()->route('demandes.index')
-            ->with('success', 'Demande modifiée avec succès !');
+            ->with('success', 'Votre rapport a été soumis avec succès.');
     }
+
+    // Vue GEST/DOYEN — modification complète
+    $request->validate([
+        'date_lim_dmrap'    => 'nullable|date',
+        'cd_per_rapporteur' => 'nullable|exists:personnels,cd_per',
+        'statut'            => 'required|in:envoye,recu,favorable,defavorable',
+    ]);
+
+    $demande->update($request->only(['date_lim_dmrap', 'cd_per_rapporteur', 'statut']));
+
+    // Vérifier si 3 rapports favorables → transition automatique
+    $these = $demande->these;
+    if ($these) {
+        $nbFavorables = $these->demandesRapporteur()
+            ->where('statut', 'favorable')
+            ->count();
+
+        if ($nbFavorables >= 3 && $these->eta_ths === These::ETAT_RAPPORTEURS_DESIGNES) {
+            $these->update(['eta_ths' => These::ETAT_RAPPORTS_RECUS]);
+        }
+    }
+
+    return redirect()->route('demandes.index')
+        ->with('success', 'Demande modifiée avec succès !');
+}
 
     public function destroy($id)
     {

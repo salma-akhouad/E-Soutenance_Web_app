@@ -15,19 +15,24 @@
     </div>
 
     @php
-        $enRetard = $theses->filter(function($t) {
-            return isset($t->updated_at) && \Carbon\Carbon::parse($t->updated_at)->lt(now()->subDays(30))
-                && !in_array($t->eta_ths, ['soutenu','cloture']);
-        });
+    $enRetard = $theses->filter(function($t) {
+        return isset($t->updated_at) && \Carbon\Carbon::parse($t->updated_at)->lt(now()->subDays(30))
+            && !in_array($t->eta_ths, ['soutenu','cloture']);
+    });
 
-       $actionRequise = $theses->whereIn('eta_ths', ['rapports_recus', 'valide']);
+    $actionRequise = $theses->whereIn('eta_ths', ['rapports_recus', 'valide']);
 
-        $plusAncien = $theses->filter(fn($t) => isset($t->created_at))
-            ->sortBy('created_at')->first();
-        $moisAncien = $plusAncien
-            ? \Carbon\Carbon::parse($plusAncien->created_at)->diffInMonths(now())
-            : $anciennete ?? 14;
-    @endphp
+    $plusAncien = $theses->filter(fn($t) => isset($t->created_at))
+        ->sortBy('created_at')->first();
+
+    $moisAncien = $plusAncien
+        ? (int)\Carbon\Carbon::parse($plusAncien->created_at)->diffInMonths(now())
+        : 0;
+
+    $joursAncien = $plusAncien && $moisAncien == 0
+    ? max(1, (int)\Carbon\Carbon::parse($plusAncien->created_at)->diffInDays(now()))
+    : null;
+@endphp
 
     {{-- Stats --}}
     <div class="grid grid-cols-4 gap-3 mb-5">
@@ -51,16 +56,18 @@
             <div>
                 <div class="text-[10px] text-white/50 mb-1">Dossier le plus ancien</div>
                 <div class="text-[26px] font-semibold text-white leading-none">
-                    {{ $moisAncien }}
-                    <span class="text-[14px] font-normal text-white/60">mois</span>
-                </div>
+    {{ $moisAncien > 0 ? $moisAncien : $joursAncien }}
+    <span class="text-[14px] font-normal text-white/60">
+        {{ $moisAncien > 0 ? 'mois' : 'jours' }}
+    </span>
+</div>
                 <div class="text-[10px] text-white/40 mt-1">
                     {{ $plusAncien->cd_ths ?? 'THS0000002' }}
                 </div>
             </div>
             <div class="h-1 bg-white/15 rounded-full mt-3">
                 <div class="h-full bg-white/50 rounded-full"
-                     style="width: {{ min(100, ($moisAncien / 24) * 100) }}%"></div>
+                     style="width: {{ $moisAncien > 0 ? min(100, ($moisAncien / 24) * 100) : min(100, ($joursAncien / 30) * 100) }}%"></div>
             </div>
         </div>
     </div>

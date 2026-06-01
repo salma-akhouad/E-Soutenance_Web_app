@@ -100,20 +100,20 @@
                     $doc1 = isset($these->documents) ? $these->documents->where('type_doc', 'annexe1')->first() : null;
 
                     if (!$doc1) {
-                        $label1   = 'À déposer';
-                        $badge1   = 'bg-amber-50 text-amber-700';
+                        $label1 = 'À déposer';
+                        $badge1 = 'bg-amber-50 text-amber-700';
                     } elseif ($doc1->statut_doc === 'soumis') {
-                        $label1   = 'Déposé — en attente';
-                        $badge1   = 'bg-blue-50 text-blue-700';
+                        $label1 = 'Déposé — en attente';
+                        $badge1 = 'bg-blue-50 text-blue-700';
                     } elseif ($doc1->statut_doc === 'valide') {
-                        $label1   = 'Validé ✓';
-                        $badge1   = 'bg-green-50 text-green-700';
+                        $label1 = 'Validé ✓';
+                        $badge1 = 'bg-green-50 text-green-700';
                     } elseif ($doc1->statut_doc === 'rejete') {
-                        $label1   = 'Rejeté';
-                        $badge1   = 'bg-red-50 text-red-700';
+                        $label1 = 'Rejeté';
+                        $badge1 = 'bg-red-50 text-red-700';
                     } else {
-                        $label1   = ucfirst($doc1->statut_doc);
-                        $badge1   = 'bg-gray-100 text-gray-500';
+                        $label1 = ucfirst($doc1->statut_doc);
+                        $badge1 = 'bg-gray-100 text-gray-500';
                     }
                 @endphp
 
@@ -138,10 +138,15 @@
                         </div>
                     @endif
 
-                    <div class="flex items-center gap-3 mt-3">
+                    <div class="flex items-center gap-3 mt-3 flex-wrap">
                         <a href="{{ asset('annexes/annexe1.pdf') }}" target="_blank"
                            class="text-[11px] font-semibold text-[#001429] border border-[#001429] px-3 py-1.5 rounded-lg hover:bg-[#001429] hover:text-white transition-colors">
                             ↓ Télécharger le modèle
+                        </a>
+
+                        <a href="{{ route('these.annexe1', $these->cd_ths) }}"
+                           class="text-[11px] font-semibold text-white bg-[#001429] px-3 py-1.5 rounded-lg hover:bg-[#002244] transition-colors">
+                            ↓ Annexe 1 pré-remplie
                         </a>
 
                         @if(!$doc1 || in_array($doc1->statut_doc ?? '', ['en_attente', 'rejete']))
@@ -197,6 +202,7 @@
                             $badgeDoc = 'bg-gray-100 text-gray-400';
                         }
                     @endphp
+
                     <div class="flex items-center justify-between px-5 py-3 border-t border-gray-50">
                         <div class="flex items-center gap-3">
                             <div class="w-6 h-6 rounded flex items-center justify-center flex-shrink-0 bg-gray-100">
@@ -212,6 +218,12 @@
                                 <a href="{{ route('dossier.download', $doc->cd_doc) }}"
                                    class="text-[10px] text-[#001429] border border-[#001429] px-2 py-1 rounded-lg hover:bg-[#001429] hover:text-white transition-colors">
                                     ↓ Télécharger
+                                </a>
+                            @endif
+                            @if($type === 'annexe3' && in_array($these->eta_ths, ['soutenance_planifiee', 'soutenu', 'cloture']))
+                                <a href="{{ route('these.annexe3', $these->cd_ths) }}"
+                                   class="text-[10px] font-semibold text-white bg-[#001429] px-2 py-1 rounded-lg hover:bg-[#002244] transition-colors">
+                                    ↓ Pré-remplie
                                 </a>
                             @endif
                             <span class="text-[10px] px-2 py-0.5 rounded-full font-medium {{ $badgeDoc }}">

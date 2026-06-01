@@ -6,50 +6,75 @@ use App\Models\These;
 use App\Models\Personnel;
 use App\Models\Formation;
 use App\Models\DemandeRapporteur;
+use Carbon\Carbon;
 
 class StatistiqueController extends Controller
 {
     public function index()
     {
-        // TODO: remplacer par vraies requêtes quand BD remplie
+        // ── KPIs ──
+        $total     = These::count();
+        $soutenues = These::where('eta_ths', These::ETAT_SOUTENU)->count()
+                   + These::where('eta_ths', These::ETAT_CLOTURE)->count();
+        $cloturees = These::where('eta_ths', These::ETAT_CLOTURE)->count();
+        $en_cours  = These::whereNotIn('eta_ths', [These::ETAT_SOUTENU, These::ETAT_CLOTURE])->count();
+        $taux_reussite = $total > 0 ? round(($soutenues / $total) * 100) : 0;
 
-        $stats = [
-            'total'        => 24,
-            'soutenues'    => 5,
-            'en_cours'     => 12,
-            'cloturees'    => 4,
-            'taux_reussite'=> 83,
-        ];
+        $stats = compact('total', 'soutenues', 'cloturees', 'en_cours', 'taux_reussite');
 
-        $parFormation = [
-            ['label' => 'Doctorat en Informatique',   'nb' => 9],
-            ['label' => 'Doctorat en Mathématiques',  'nb' => 7],
-            ['label' => 'Doctorat en Physique',       'nb' => 5],
-            ['label' => 'Doctorat en Chimie',         'nb' => 3],
-        ];
+        // ── Par formation ──
+        $parFormation = Formation::withCount('theses')
+            ->get()
+            ->map(fn($f) => [
+                'label' => $f->intitule_form,
+                'nb'    => $f->theses_count,
+            ])
+            ->toArray();
 
-        $directeurs = [
-            ['label' => 'Benali Omar',    'nb' => 7],
-            ['label' => 'Kettani Sara',   'nb' => 5],
-            ['label' => 'Akhouad Salma',  'nb' => 4],
-            ['label' => 'Idrissi Youssef','nb' => 3],
-            ['label' => 'Alami Hassan',   'nb' => 2],
-        ];
+        // ── Directeurs les plus actifs ──
+        $directeurs = Personnel::withCount(['thesesDirigees'])
+            ->having('theses_dirigees_count', '>', 0)
+            ->orderByDesc('theses_dirigees_count')
+            ->take(5)
+            ->get()
+            ->map(fn($p) => [
+                'label'  => $p->lib_nom_per . ' ' . $p->lib_pren_per,
+                'nb'     => $p->theses_dirigees_count,
+                'cd_per' => $p->cd_per,
+            ])
+            ->toArray();
 
-        $parMois = [
-            ['label' => 'Jan', 'depose' => 3, 'valide' => 2, 'soutenu' => 1],
-            ['label' => 'Fév', 'depose' => 5, 'valide' => 3, 'soutenu' => 0],
-            ['label' => 'Mar', 'depose' => 4, 'valide' => 4, 'soutenu' => 2],
-            ['label' => 'Avr', 'depose' => 6, 'valide' => 5, 'soutenu' => 1],
-            ['label' => 'Mai', 'depose' => 5, 'valide' => 7, 'soutenu' => 3],
-            ['label' => 'Juin','depose' => 6, 'valide' => 9, 'soutenu' => 2],
-        ];
+        // ── Évolution mensuelle (6 derniers mois) ──
+        $parMois = [];
+        for ($i = 5; $i >= 0; $i--) {
+            $mois = Carbon::now()->subMonths($i);
+            $parMois[] = [
+                'label'   => $mois->translatedFormat('M'),
+                'depose'  => These::whereYear('created_at', $mois->year)
+                                  ->whereMonth('created_at', $mois->month)
+                                  ->count(),
+                'valide'  => These::whereYear('updated_at', $mois->year)
+                                  ->whereMonth('updated_at', $mois->month)
+                                  ->where('eta_ths', These::ETAT_VALIDE)
+                                  ->count(),
+                'soutenu' => These::whereYear('updated_at', $mois->year)
+                                  ->whereMonth('updated_at', $mois->month)
+                                  ->where('eta_ths', These::ETAT_SOUTENU)
+                                  ->count(),
+            ];
+        }
 
-        $personnels = [
-            ['label' => 'Benali Omar',    'nb' => 3],
-            ['label' => 'Kettani Sara',   'nb' => 2],
-            ['label' => 'Idrissi Youssef','nb' => 2],
-        ];
+        // ── Rapporteurs les plus sollicités ──
+        $personnels = Personnel::withCount(['demandesRapporteur'])
+            ->having('demandes_rapporteur_count', '>', 0)
+            ->orderByDesc('demandes_rapporteur_count')
+            ->take(6)
+            ->get()
+            ->map(fn($p) => [
+                'label' => $p->lib_nom_per . ' ' . $p->lib_pren_per,
+                'nb'    => $p->demandes_rapporteur_count,
+            ])
+            ->toArray();
 
         return view('statistiques.index', compact(
             'stats', 'parFormation', 'directeurs', 'parMois', 'personnels'
