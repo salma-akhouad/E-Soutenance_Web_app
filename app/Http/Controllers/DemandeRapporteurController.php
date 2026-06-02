@@ -69,13 +69,12 @@ public function store(Request $request)
 
     // Vérifier au moins 2 externes parmi les 3 choisis
     $personnelsChoisis = Personnel::whereIn('cd_per', $request->rapporteurs)->get();
-    $nbExternes = $personnelsChoisis->where('tem_type_per', 0)->count();
+   $nbExternes = $personnelsChoisis->where('type_per', 'X')->count();
 
     if ($nbExternes < 2) {
-        return back()
-            ->withInput()
-            ->with('error', 'Vous devez désigner au moins 2 rapporteurs externes parmi les 3 sélectionnés.');
-    }
+    return redirect('/demandes/create?cd_ths=' . $request->cd_ths)
+        ->with('error', 'Vous devez désigner  2 rapporteurs externes parmi les 3 sélectionnés.');
+}
 
     // Créer les 3 demandes officielles
     foreach ($request->rapporteurs as $cd_per) {
@@ -100,7 +99,7 @@ public function store(Request $request)
     $these->update(['eta_ths' => These::ETAT_RAPPORTEURS_DESIGNES]);
 
     return redirect()->route('demandes.index')
-        ->with('success', '3 rapporteurs désignés officiellement. Les emails de notification ont été envoyés.');
+        ->with('success', '3 rapporteurs désignés officiellement. ');
 }
 
     public function edit($id)

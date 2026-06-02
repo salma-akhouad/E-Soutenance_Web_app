@@ -473,8 +473,8 @@ public function soumettrePropositions(Request $request, These $these)
 
     // Compter internes et externes
     // tem_type_per : 1 = interne, 0 = externe
-    $nbExternes = $personnelsChoisis->where('tem_type_per', 0)->count();
-    $nbInternes = $personnelsChoisis->where('tem_type_per', 1)->count();
+   $nbExternes = $personnelsChoisis->where('type_per', 'X')->count();
+$nbInternes = $personnelsChoisis->where('type_per', 'I')->count();
 
     // Règle : au moins 2 externes
     if ($nbExternes < 2) {

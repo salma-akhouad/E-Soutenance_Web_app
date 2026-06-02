@@ -19,8 +19,8 @@
         <p class="text-[13px] font-semibold text-blue-800 mb-2">Règles de désignation :</p>
         <ul class="text-[12px] text-blue-700 space-y-1">
             <li>• Vous devez sélectionner exactement 3 rapporteurs</li>
-            <li>• Au moins 2 doivent être externes à la FSTM</li>
-            <li>• Les rapporteurs désignés recevront un email de notification automatique</li>
+            <li>•  2 doivent être externes à la FSTM</li>
+    
             <li>• La thèse passera automatiquement à l'état "Rapporteurs désignés"</li>
         </ul>
     </div>
@@ -91,8 +91,8 @@
                                 </p>
                                 <p class="text-[11px] text-gray-400 mt-0.5">
                                     {{ $personnel->drpp ?? '—' }} •
-                                    <span class="{{ $personnel->tem_type_per == 1 ? 'text-blue-600' : 'text-green-600' }} font-medium">
-                                        {{ $personnel->tem_type_per == 1 ? 'Interne FSTM' : 'Externe' }}
+                                   <span class="{{ $personnel->type_per == 'I' ? 'text-blue-600' : 'text-green-600' }} font-medium">
+    {{ $personnel->type_per == 'I' ? 'Interne FSTM' : 'Externe' }}
                                     </span>
                                 </p>
                             </label>

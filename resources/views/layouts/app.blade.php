@@ -106,6 +106,22 @@
             color: #001429;
         }
     </style>
+    <style>
+/* Scrollbar gauche — sidebar */
+::-webkit-scrollbar {
+    width: 4px;
+}
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 10px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8;
+}
+</style>
 </head>
 
 <body class="bg-[#F8FAFB] antialiased" style="font-family:'Segoe UI',system-ui,sans-serif">

@@ -54,7 +54,7 @@
                             {{ $prop->personnel->lib_nom_per }} {{ $prop->personnel->lib_pren_per }}
                         </p>
                         <p class="text-[10px] text-gray-400">
-                            {{ $prop->personnel->tem_type_per == 1 ? 'Interne FSTM' : 'Externe' }}
+                            {{ $prop->personnel->type_per == 'I' ? 'Interne FSTM' : 'Externe' }}
                         </p>
                     </div>
                 </div>
@@ -75,27 +75,39 @@
                 </p>
             </div>
 
-            @foreach($personnels as $personnel)
-                <div class="flex items-center gap-3 px-5 py-3 border-b border-gray-50 last:border-0 hover:bg-gray-50">
-                    <input type="checkbox"
-                           name="rapporteurs[]"
-                           value="{{ $personnel->cd_per }}"
-                           id="per_{{ $personnel->cd_per }}"
-                           {{ $propositions->pluck('cd_per')->contains($personnel->cd_per) ? 'checked' : '' }}
-                           class="w-4 h-4 accent-[#001429]">
-                    <label for="per_{{ $personnel->cd_per }}" class="flex-1 cursor-pointer">
-                        <p class="text-[13px] font-medium text-gray-800">
-                            {{ $personnel->civilite_per }} {{ $personnel->lib_nom_per }} {{ $personnel->lib_pren_per }}
-                        </p>
-                        <p class="text-[11px] text-gray-400">
-                            {{ $personnel->drpp ?? '—' }} •
-                            <span class="{{ $personnel->tem_type_per == 1 ? 'text-blue-600' : 'text-green-600' }}">
-                                {{ $personnel->tem_type_per == 1 ? 'Interne FSTM' : 'Externe' }}
-                            </span>
-                        </p>
-                    </label>
-                </div>
-            @endforeach
+            {{-- Barre de recherche --}}
+            <div class="px-5 py-3 border-b border-gray-100">
+                <input type="text" id="searchPersonnel"
+                       placeholder="Rechercher par nom..."
+                       class="w-full text-[12px] border border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:border-[#001429]"
+                       onkeyup="filterPersonnel()">
+            </div>
+
+            {{-- Liste scrollable --}}
+            <div style="max-height:350px;overflow-y:auto">
+                @foreach($personnels as $personnel)
+                    <div class="flex items-center gap-3 px-5 py-3 border-b border-gray-50 last:border-0 hover:bg-gray-50 personnel-item"
+                         data-name="{{ strtolower($personnel->lib_nom_per . ' ' . $personnel->lib_pren_per) }}">
+                        <input type="checkbox"
+                               name="rapporteurs[]"
+                               value="{{ $personnel->cd_per }}"
+                               id="per_{{ $personnel->cd_per }}"
+                               {{ $propositions->pluck('cd_per')->contains($personnel->cd_per) ? 'checked' : '' }}
+                               class="w-4 h-4 accent-[#001429]">
+                        <label for="per_{{ $personnel->cd_per }}" class="flex-1 cursor-pointer">
+                            <p class="text-[13px] font-medium text-gray-800">
+                                {{ $personnel->civilite_per }} {{ $personnel->lib_nom_per }} {{ $personnel->lib_pren_per }}
+                            </p>
+                            <p class="text-[11px] text-gray-400">
+                                {{ $personnel->drpp ?? '—' }} •
+                               <span class="{{ $personnel->type_per == 'I' ? 'text-blue-600' : 'text-green-600' }}">
+    {{ $personnel->type_per == 'I' ? 'Interne FSTM' : 'Externe' }}
+</span>
+                            </p>
+                        </label>
+                    </div>
+                @endforeach
+            </div>
         </div>
 
         <div class="flex gap-3">
@@ -109,5 +121,14 @@
             </a>
         </div>
     </form>
+
+    <script>
+    function filterPersonnel() {
+        const val = document.getElementById('searchPersonnel').value.toLowerCase();
+        document.querySelectorAll('.personnel-item').forEach(item => {
+            item.style.display = item.dataset.name.includes(val) ? '' : 'none';
+        });
+    }
+    </script>
 
 </x-app-layout>
