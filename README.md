@@ -3,6 +3,7 @@
 Application web de gestion des soutenances de thèses de doctorat —
 FSTM Mohammedia, Université Hassan II de Casablanca.
 
+![E-Soutenance](public/images/welcome%20page.png)
 ---
 
 ## ✨ Fonctionnalités
