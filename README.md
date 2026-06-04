@@ -1,150 +1,127 @@
-# E-Soutenance — FSTM Mohammedia
+# E-Soutenance 🎓
 
-Application web de gestion des soutenances de thèses de doctorat.
-Développée avec Laravel 13 — Université Hassan II, FSTM Mohammedia.
+Application web de gestion des soutenances de thèses de doctorat —
+FSTM Mohammedia, Université Hassan II de Casablanca.
 
 ---
 
-## Prérequis
+## ✨ Fonctionnalités
+
+- Workflow doctoral en **7 états** avec règles métier automatiques
+- Contrôle d'accès par rôle — 6 profils : GEST, DOCT, DIR, DOYEN, RAPP, JURY
+- Tableau de bord personnalisé par rôle
+- Gestion documentaire avec annexes officielles FSTM préremplies
+- Page publique des soutenances planifiées (sans authentification)
+- Intégration DSpace pour archivage institutionnel automatique
+- Import des données doctorants depuis Apogée
+
+---
+
+## 🛠️ Stack technique
+
+| Technologie | Version |
+|---|---|
+| PHP | 8.4 |
+| Laravel | 13.3 |
+| MySQL | 8.4 |
+| Tailwind CSS | 3.1 |
+| Alpine.js | 3.4 |
+| Vite | 8.0 |
+
+---
+
+## ⚙️ Prérequis
 
 - PHP 8.4+
 - Composer
-- Laravel Herd (ou Laragon)
-- MySQL
+- Node.js 20+
+- MySQL 8+
+- Laragon ou tout serveur local Apache/Nginx
 
 ---
 
-## Installation
-
-### 1. Cloner le repo
+## 🚀 Installation
 
 ```bash
-git clone https://github.com/votre-repo/e-soutenance.git
-cd e-soutenance
-```
+# Cloner le dépôt
+git clone https://github.com/salma-akhouad/E-Soutenance_Web_app.git
+cd E-Soutenance_Web_app
 
-### 2. Installer les dépendances
-
-```bash
+# Dépendances PHP
 composer install
-npm install
-npm run build
-```
 
-### 3. Configurer l'environnement
+# Dépendances front-end
+npm install && npm run build
 
-```bash
+# Configuration
 cp .env.example .env
 php artisan key:generate
 ```
 
-Ouvre `.env` et configure :
-DB_CONNECTION=mysql
-DB_HOST=127.0.0.1
-DB_PORT=3306
-DB_DATABASE=fstm123
+Configurer la base de données dans `.env` :
+
+```env
+DB_DATABASE=e_soutenance
 DB_USERNAME=root
 DB_PASSWORD=
-
-### 4. Créer la base de données
-
-Crée une base de données nommée `fstm123` dans MySQL.
-
-### 5. Lancer les migrations et seeders
-
-```bash
-php artisan migrate
-php artisan db:seed
 ```
 
-### 6. Lancer l'application
+```bash
+# Migrations
+php artisan migrate
 
-Avec Herd : accède à `http://e-soutenance.test`
-Avec Laragon : accède à `http://fstm.test`
+# Lier le stockage
+php artisan storage:link
+```
+
+Accéder à l'application : `http://localhost`
 
 ---
 
-## Structure du projet
+## 👤 Créer le premier compte
+
+Une fois l'application lancée, créer un compte GEST directement en base de données.
+Ce compte pourra ensuite créer tous les autres comptes depuis l'interface `/register`.
+
+---
+
+## 📋 Règles métier
+
+| Règle | Détail |
+|---|---|
+| 3 rapports favorables | Déclenche automatiquement l'état `rapports_recus` |
+| Délai 20 jours | La date de soutenance doit être ≥ 20 jours après le dernier rapport |
+| Clôture 2 mois | Le dossier doit être clôturé dans les 2 mois suivant la soutenance |
+
+---
+
+## 🔄 Workflow
+
+`DEPOSE` → `VALIDE` → `RAPPORTEURS_DESIGNES` → `RAPPORTS_RECUS` → `SOUTENANCE_PLANIFIEE` → `SOUTENU` → `CLOTURE`
+
+## 🔐 Rôles et accès
+
+| Rôle | Description |
+|---|---|
+| GEST | Chargé de gestion — accès complet |
+| DOCT | Doctorant — son dossier uniquement |
+| DIR | Directeur de thèse — ses thèses encadrées |
+| DOYEN | Désignation des rapporteurs |
+| RAPP | Rapporteur — ses demandes assignées |
+| JURY | Membre du jury — lecture seule |
+
+---
+
+## 📁 Structure des dossiers clés
+```text
 app/
-├── Http/
-│   ├── Controllers/        ← controllers de chaque module
-│   └── Middleware/
-│       └── CheckRole.php   ← NE PAS MODIFIER sans coordination
+├── Http/Controllers/      — un contrôleur par module
+├── Http/Middleware/
+│   └── CheckRole.php      — contrôle d'accès par rôle
 ├── Models/
-│   ├── These.php           ← contient les constantes d'états
-│   ├── User.php            ← NE PAS MODIFIER (auth Breeze)
-│   └── ...
-database/
-├── migrations/             ← NE PAS MODIFIER les fichiers existants
-├── seeders/                ← NE PAS MODIFIER les seeders existants
-routes/
-└── web.php                 ← ajouter vos routes ici uniquement
-resources/views/            ← vos vues Blade ici
-
----
-
-## Répartition des tâches
-
-### Nour — Auth + Rôles + Middleware
-Fichiers à créer :
-- `app/Http/Controllers/RoleController.php` ✓ déjà fait
-- `app/Http/Middleware/CheckRole.php` ✓ déjà fait
-- `resources/views/roles/` (index, create, edit)
-- `resources/views/auth/register.blade.php` — à adapter
-
-Fichiers à ne pas toucher par les autres :
-- `app/Models/` — tous les models sont finalisés
-- `database/migrations/` — toutes les migrations sont finalisées
-- `database/seeders/` — tous les seeders sont finalisés
-- `bootstrap/app.php`
-- `config/auth.php`
-- `app/Models/User.php`
-
-### Nouha — Personnel + Organisme
-Fichiers à créer :
-- `app/Http/Controllers/PersonnelController.php`
-- `app/Http/Controllers/OrganismeController.php`
-- `resources/views/personnel/` (index, create, edit)
-- `resources/views/organismes/` (index, create, edit)
-- Ses routes dans `routes/web.php`
-
-### Salma — Thèse + Jury
-Fichiers à créer :
-- `app/Http/Controllers/TheseController.php`
-- `app/Http/Controllers/RoleJuryController.php`
-- `resources/views/theses/` (index, create, edit, show)
-- `resources/views/roles_jury/` (index, create, edit)
-- Ses routes dans `routes/web.php`
-
-### Fatima — Individu + Demande Rapporteur + Structure Recherche + Dashboard
-Fichiers à créer :
-- `app/Http/Controllers/IndividuController.php`
-- `app/Http/Controllers/DemandeRapporteurController.php`
-- `app/Http/Controllers/StructureRechercheController.php`
-- `app/Http/Controllers/DashboardController.php`
-- `resources/views/individus/` (index, create, edit)
-- `resources/views/demandes/` (index, create, edit)
-- `resources/views/structures/` (index, create, edit)
-- `resources/views/dashboard.blade.php`
-- Ses routes dans `routes/web.php`
-
-### Règle importante
-Personne ne modifie les fichiers d'une autre personne sans coordination.
-La seule exception est `routes/web.php` — chacune ajoute ses routes
-dans sa propre section clairement commentée.
-
-## Règles de collaboration
-
-1. Chaque personne travaille sur sa branche : `git checkout -b feature/prenom`
-2. `git pull origin main` au début de chaque session
-3. `git push` à la fin de chaque session
-4. Ne jamais modifier les fichiers d'une autre personne sans coordination
-5. Après chaque merge : `php artisan migrate` et `php artisan db:seed --class=NomDuSeeder`
-
----
-
-## Comptes de test
-
-| Email | Mot de passe | Rôle |
-|---|---|---|
-| admin@fstm.ma | password123 | Chargé de gestion |
+│   └── These.php          — constantes du workflow
+├── Services/
+│   └── DSpaceService.php  — intégration DSpace
+resources/views/           — templates Blade par module
+storage/app/private/       — documents uploadés (accès contrôlé)
+"""
