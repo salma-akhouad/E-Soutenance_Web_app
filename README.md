@@ -1,128 +1,226 @@
-# E-Soutenance 🎓
+# E-Soutenance — Cloud Deployment on Microsoft Azure
 
-Application web de gestion des soutenances de thèses de doctorat —
-FSTM Mohammedia, Université Hassan II de Casablanca.
+E-Soutenance is a web application designed to manage doctoral thesis defenses. This project focuses on containerizing the existing application, migrating its database to the cloud, and deploying it on Microsoft Azure using managed cloud services.
 
-![E-Soutenance](public/images/welcome%20page.png)
----
+The objective is to provide a portable, reproducible deployment environment that operates independently of the local development machine.
 
-## ✨ Fonctionnalités
+## Technologies
 
-- Workflow doctoral en **7 états** avec règles métier automatiques
-- Contrôle d'accès par rôle — 6 profils : GEST, DOCT, DIR, DOYEN, RAPP, JURY
-- Tableau de bord personnalisé par rôle
-- Gestion documentaire avec annexes officielles FSTM préremplies
-- Page publique des soutenances planifiées (sans authentification)
-- Intégration DSpace pour archivage institutionnel automatique
-- Import des données doctorants depuis Apogée
+| Technology | Purpose |
+| --- | --- |
+| Laravel | Backend framework |
+| PHP 8.4 | Application runtime |
+| Apache | Web server |
+| MySQL 8.4 | Relational database |
+| Composer | PHP dependency management |
+| Node.js and Vite | Frontend asset compilation |
+| Docker | Application containerization |
+| Azure CLI | Cloud resource management |
+| Azure Container Registry | Docker image registry |
+| Azure Container Apps | Container hosting |
+| Azure Database for MySQL | Managed relational database |
+| Azure Monitor | Infrastructure monitoring |
 
----
+## 1. Application Containerization
 
-## 🛠️ Stack technique
+The application was containerized using Docker to provide a consistent execution environment across development and cloud infrastructure.
 
-| Technologie | Version |
-|---|---|
-| PHP | 8.4 |
-| Laravel | 13.3 |
-| MySQL | 8.4 |
-| Tailwind CSS | 3.1 |
-| Alpine.js | 3.4 |
-| Vite | 8.0 |
+A multi-stage Dockerfile was implemented to separate frontend compilation from application execution.
 
----
+The build process includes:
 
-## ⚙️ Prérequis
+- Installing frontend dependencies using Node.js.
+- Compiling frontend assets with Vite.
+- Configuring PHP and Apache.
+- Installing the required PHP extensions.
+- Installing Laravel dependencies through Composer.
+- Configuring Apache URL rewriting and document root.
+- Setting the required filesystem permissions.
 
-- PHP 8.4+
-- Composer
-- Node.js 20+
-- MySQL 8+
-- Laragon ou tout serveur local Apache/Nginx
+A `.dockerignore` file excludes unnecessary files and sensitive configuration from the Docker build context.
 
----
+## 2. Local Docker Environment
 
-## 🚀 Installation
+The local environment consists of two independent containers.
 
-```bash
-# Cloner le dépôt
-git clone https://github.com/salma-akhouad/E-Soutenance_Web_app.git
-cd E-Soutenance_Web_app
+| Container | Responsibility |
+| --- | --- |
+| `e-soutenance-app` | Laravel application and Apache web server |
+| `e-soutenance-db` | MySQL database server |
 
-# Dépendances PHP
-composer install
+Both containers communicate through a dedicated Docker bridge network.
 
-# Dépendances front-end
-npm install && npm run build
+A named Docker volume ensures database persistence across container replacements.
 
-# Configuration
-cp .env.example .env
-php artisan key:generate
-```
+| Configuration | Value |
+| --- | --- |
+| Network | `e-soutenance-network` |
+| Volume | `e-soutenance-data` |
+| Application port | `8888:80` |
+| Database port | `3306` |
 
-Configurer la base de données dans `.env` :
+The local application is accessible at `http://localhost:8888`.
 
-```env
-DB_DATABASE=e_soutenance
-DB_USERNAME=root
-DB_PASSWORD=
-```
+## 3. Docker Image Management
 
-```bash
-# Migrations
-php artisan migrate
+The application image was built locally and published to a private Azure Container Registry (ACR).
 
-# Lier le stockage
-php artisan storage:link
-```
+Image versioning was used to track deployment changes.
 
-Accéder à l'application : `http://localhost`
+| Version | Description |
+| --- | --- |
+| `v1` | Initial containerized application |
+| `v2` | First cloud deployment |
+| `v3` | Updated HTTPS and reverse proxy configuration |
 
----
+The deployed image was selected using its Linux AMD64 manifest digest to identify the exact image content.
 
-## 👤 Créer le premier compte
+## 4. Azure Cloud Infrastructure
 
-Une fois l'application lancée, créer un compte GEST directement en base de données.
-Ce compte pourra ensuite créer tous les autres comptes depuis l'interface `/register`.
+All application resources were deployed in the Spain Central region and organized within a dedicated Azure resource group.
 
----
+| Resource | Azure Service |
+| --- | --- |
+| `rg-e-soutenance` | Resource Group |
+| `esoutenancecloud26` | Azure Container Registry |
+| `env-e-soutenance` | Azure Container Apps Environment |
+| `e-soutenance-app` | Azure Container Apps |
+| `mysql-esoutenance26` | Azure Database for MySQL Flexible Server |
+| `id-e-soutenance` | User-Assigned Managed Identity |
 
-## 📋 Règles métier
+The infrastructure was provisioned and configured using Azure CLI and Azure Cloud Shell.
 
-| Règle | Détail |
-|---|---|
-| 3 rapports favorables | Déclenche automatiquement l'état `rapports_recus` |
-| Délai 20 jours | La date de soutenance doit être ≥ 20 jours après le dernier rapport |
-| Clôture 2 mois | Le dossier doit être clôturé dans les 2 mois suivant la soutenance |
+## 5. Application Deployment
 
----
+Azure Container Apps hosts the application using the Docker image published to Azure Container Registry.
 
-## 🔄 Workflow
+The platform manages container execution and incoming HTTP traffic without requiring manual virtual machine administration.
 
-`DEPOSE` → `VALIDE` → `RAPPORTEURS_DESIGNES` → `RAPPORTS_RECUS` → `SOUTENANCE_PLANIFIEE` → `SOUTENU` → `CLOTURE`
+### Container configuration
 
-## 🔐 Rôles et accès
+| Parameter | Value |
+| --- | --- |
+| CPU | 0.25 vCPU |
+| Memory | 0.5 GiB |
+| Minimum replicas | 1 |
+| Maximum replicas | 1 |
+| Target port | 80 |
+| Public access | HTTPS |
 
-| Rôle | Description |
-|---|---|
-| GEST | Chargé de gestion — accès complet |
-| DOCT | Doctorant — son dossier uniquement |
-| DIR | Directeur de thèse — ses thèses encadrées |
-| DOYEN | Désignation des rapporteurs |
-| RAPP | Rapporteur — ses demandes assignées |
-| JURY | Membre du jury — lecture seule |
+Production environment variables are injected at runtime, allowing the same application image to be configured independently of the deployment environment.
 
----
+## 6. Database Migration
 
-## 📁 Structure des dossiers clés
-```text
-app/
-├── Http/Controllers/      — un contrôleur par module
-├── Http/Middleware/
-│   └── CheckRole.php      — contrôle d'accès par rôle
-├── Models/
-│   └── These.php          — constantes du workflow
-├── Services/
-│   └── DSpaceService.php  — intégration DSpace
-resources/views/           — templates Blade par module
-storage/app/private/       — documents uploadés (accès contrôlé)
-"""
+The local MySQL database was migrated to Azure Database for MySQL Flexible Server.
+
+The migration process involved:
+
+1. Exporting the local database using `mysqldump`.
+2. Provisioning a managed MySQL server on Azure.
+3. Creating the target database.
+4. Importing the SQL dump.
+5. Verifying the database structure and record counts.
+6. Creating a dedicated database user.
+7. Validating Laravel database connectivity and migration status.
+
+### Database configuration
+
+| Parameter | Value |
+| --- | --- |
+| Database engine | MySQL 8.4 |
+| Service tier | Burstable |
+| Compute | Standard_B1ms |
+| Allocated disk | 32 GiB |
+| Connection port | 3306 |
+
+The database operates independently of the application container, allowing application updates without replacing the database.
+
+## 7. Security and Access Management
+
+Several security mechanisms were implemented throughout the deployment.
+
+### Managed Identity and RBAC
+
+A User-Assigned Managed Identity was associated with Azure Container Apps and granted the `AcrPull` role on Azure Container Registry.
+
+This allows the application to retrieve private Docker images without embedding registry credentials.
+
+### Secret Management
+
+Sensitive configuration values are managed through Azure Container Apps secrets and referenced through environment variables.
+
+These include:
+
+- Laravel application encryption key.
+- Database password.
+
+### Database Security
+
+The application uses a dedicated MySQL account with restricted permissions.
+
+- `SELECT`
+- `INSERT`
+- `UPDATE`
+- `DELETE`
+
+Database access is controlled through firewall rules and encrypted connections using TLS.
+
+### HTTPS Configuration
+
+Laravel was configured to recognize forwarded HTTPS requests from the Azure ingress layer, ensuring that generated URLs and authentication forms use HTTPS.
+
+### Resource Protection
+
+A `CanNotDelete` resource lock was applied to the resource group to prevent accidental deletion of Azure infrastructure.
+
+## 8. Monitoring with Azure Monitor
+
+A dedicated monitoring dashboard was configured using Azure Monitor to observe application activity and resource consumption.
+
+| Metric | Aggregation | Purpose |
+| --- | --- | --- |
+| Requests | Sum | Monitor incoming traffic |
+| CPU Usage | Average | Track processor consumption |
+| Memory Working Set Bytes | Average | Observe memory consumption |
+| Replica Count | Maximum | Monitor running application instances |
+
+Application logs are directed to the container's standard error stream and can be accessed through Azure Container Apps log streaming.
+
+## 9. Deployment Validation
+
+The deployment was validated through HTTP requests, database connectivity checks and functional testing.
+
+| Endpoint | HTTP Status |
+| --- | --- |
+| `/` | 200 OK |
+| `/login` | 200 OK |
+| `/soutenances` | 200 OK |
+| `/up` | 200 OK |
+
+Additional validations included:
+
+- Database connectivity from the application container.
+- Laravel migration status verification.
+- HTTPS form submission.
+- User authentication.
+- Access to protected application pages.
+- Retrieval of migrated database records.
+
+## 10. Live Application
+
+[Access E-Soutenance on Microsoft Azure](https://e-soutenance-app.ashyriver-f57bba58.spaincentral.azurecontainerapps.io)
+
+Availability depends on the Azure hosting environment and active subscription.
+
+## 11. Future Improvements
+
+- Automated image builds and deployment through GitHub Actions.
+- Private networking between the application and database.
+- Horizontal autoscaling based on incoming traffic.
+- Automated monitoring alerts.
+- Infrastructure provisioning using Terraform.
+- Automated integration and load testing.
+
+## Documentation
+
+Detailed technical reports covering the containerization process, cloud architecture, deployment configuration and monitoring are available in the [docs](./docs/) directory.
