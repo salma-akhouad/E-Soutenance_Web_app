@@ -380,7 +380,7 @@
         }
 
         /* ============================================================
-           LIGNE REMEMBER ME + MOT DE PASSE OUBLIÉ
+           LIGNE REMEMBER ME
         ============================================================ */
         .form-options {
             display: flex;
@@ -411,18 +411,6 @@
              * Support : tous navigateurs modernes depuis 2022.
              */
             cursor: pointer;
-        }
-
-        .link-forgot {
-            font-size: 0.8125rem;
-            color: var(--sage);
-            text-decoration: none;
-            transition: color 0.2s;
-        }
-
-        .link-forgot:hover {
-            color: var(--sage-hover);
-            text-decoration: underline;
         }
 
         /* ============================================================
@@ -724,17 +712,6 @@
                             Se souvenir de moi
                         </label>
 
-                        @if (Route::has('password.request'))
-                            {{--
-                            Route::has() = vérifie si la route nommée existe.
-                            Pourquoi ce check : si tu n'as pas installé le module
-                            reset de mot de passe (Laravel Breeze), cette route
-                            n'existe pas et le lien provoquerait une erreur.
-                        --}}
-                            <a href="{{ route('password.request') }}" class="link-forgot">
-                                Mot de passe oublié ?
-                            </a>
-                        @endif
                     </div>
 
                     {{-- ——————— BOUTON SUBMIT ——————— --}}
